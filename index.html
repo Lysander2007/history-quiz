@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>历史题库训练系统</title>
+<style>
+/* ============ CSS 变量 & 基础 ============ */
+:root {
+  --primary: #8B1A2B;
+  --primary-light: #B53448;
+  --gold: #B8860B;
+  --gold-light: #D4A843;
+  --bg: #FBF8F3;
+  --card: #FFFFFF;
+  --text: #1A1410;
+  --text-secondary: #6B5E53;
+  --border: #E5DDD2;
+  --correct: #1B7A3D;
+  --correct-bg: #EDF7EF;
+  --wrong: #C62D2D;
+  --wrong-bg: #FDF0F0;
+  --shadow: 0 2px 16px rgba(0,0,0,0.06);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ============ 布局 ============ */
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* ============ 顶部导航 ============ */
+.header {
+  text-align: center;
+  padding: 28px 0 20px;
+}
+.header .icon { font-size: 40px; margin-bottom: 6px; }
+.header h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 1px;
+}
+.header .subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* ============ 卡片 ============ */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px 30px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+
+/* ============ 按钮 ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 24px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  font-family: inherit;
+  white-space: nowrap;
+  user-select: none;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--primary-light); box-shadow: 0 4px 14px rgba(139,26,43,0.3); }
+
+.btn-gold {
+  background: var(--gold);
+  color: #fff;
+}
+.btn-gold:hover { background: var(--gold-light); box-shadow: 0 4px 14px rgba(184,134,11,0.3); }
+
+.btn-outline {
+  background: transparent;
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+.btn-outline:hover { background: #FDF2F4; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: #F8F5F0; }
+
+.btn-danger {
+  background: var(--wrong);
+  color: #fff;
+}
+.btn-danger:hover { background: #D93D3D; box-shadow: 0 4px 14px rgba(198,45,45,0.3); }
+
+.btn-large {
+  padding: 14px 36px;
+  font-size: 17px;
+  border-radius: 12px;
+}
+
+.btn-block { width: 100%; }
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+/* ============ 首页 ============ */
+.home-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px 20px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.stat-card .num {
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.1;
+}
+.stat-card .label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+.home-actions { display: flex; flex-direction: column; gap: 12px; }
+
+/* ============ 设置区域 ============ */
+.setup-input-group {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.setup-input-group input {
+  width: 120px;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+  font-family: inherit;
+  transition: var(--transition);
+}
+.setup-input-group input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(139,26,43,0.1);
+}
+.setup-hint { font-size: 13px; color: var(--text-secondary); margin-top: 10px; }
+.setup-hint strong { color: var(--primary); }
+
+/* ============ 进度条 ============ */
+.progress-bar-wrap {
+  background: #E8E2D7;
+  border-radius: 10px;
+  height: 8px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--gold));
+  border-radius: 10px;
+  transition: width 0.4s ease;
+}
+.progress-text {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+/* ============ 题目区域 ============ */
+.question-type-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.badge-single { background: #E8F0FE; color: #1A56B8; }
+.badge-multiple { background: #FFF3E0; color: #B85C1A; }
+.badge-truefalse { background: #F0E6F6; color: #6B2D8B; }
+
+.question-text {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.7;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+
+/* ============ 选项 ============ */
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  background: #FAFAF8;
+  user-select: none;
+}
+.option-item:hover { border-color: #C5B99E; background: #F5F2EB; }
+.option-item.selected {
+  border-color: var(--primary);
+  background: #FDF2F4;
+  box-shadow: 0 0 0 2px rgba(139,26,43,0.1);
+}
+.option-item.correct {
+  border-color: var(--correct);
+  background: var(--correct-bg);
+}
+.option-item.wrong {
+  border-color: var(--wrong);
+  background: var(--wrong-bg);
+}
+.option-item.disabled {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.option-letter {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+  background: #EDE8DD;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+.option-item.selected .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+.option-item.correct .option-letter {
+  background: var(--correct);
+  color: #fff;
+}
+.option-item.wrong .option-letter {
+  background: var(--wrong);
+  color: #fff;
+}
+
+.option-text { flex: 1; font-size: 16px; }
+
+.option-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  border: 2px solid #C5B99E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  transition: var(--transition);
+}
+.option-item.selected .option-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.option-item.correct .option-check { background: var(--correct); border-color: var(--correct); color: #fff; }
+.option-item.wrong .option-check { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+
+.multi-hint {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  font-style: italic;
+}
+
+/* ============ 反馈区域 ============ */
+.feedback {
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  margin-top: 16px;
+  font-weight: 600;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  animation: fadeIn 0.3s ease;
+}
+.feedback-correct { background: var(--correct-bg); color: var(--correct); border: 1px solid #C3E6CD; }
+.feedback-wrong { background: var(--wrong-bg); color: var(--wrong); border: 1px solid #F5C6C6; }
+
+/* ============ 结果页 ============ */
+.result-summary {
+  text-align: center;
+  padding: 20px;
+}
+.result-score {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+}
+.result-score.good { color: var(--correct); }
+.result-score.medium { color: var(--gold); }
+.result-score.bad { color: var(--wrong); }
+.result-detail { font-size: 15px; color: var(--text-secondary); margin-top: 6px; }
+
+.result-list { margin-top: 16px; }
+.result-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+.result-item.correct-item { background: var(--correct-bg); border-color: #C3E6CD; }
+.result-item.wrong-item { background: var(--wrong-bg); border-color: #F5C6C6; }
+
+.result-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+  width: 30px;
+  text-align: center;
+}
+.result-body { flex: 1; }
+.result-body .q-text { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.result-body .q-answer { font-size: 13px; color: var(--text-secondary); }
+
+/* ============ 错题本 ============ */
+.wrong-list-item {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  background: #FFFBFC;
+}
+.wrong-list-item .q-num { font-weight: 700; color: var(--primary); font-size: 13px; }
+.wrong-list-item .q-text { font-size: 15px; margin: 6px 0; font-weight: 600; }
+.wrong-list-item .q-meta { font-size: 13px; color: var(--text-secondary); }
+.wrong-list-item .q-meta span { margin-right: 16px; }
+.wrong-list-item .q-meta .your { color: var(--wrong); }
+.wrong-list-item .q-meta .correct-ans { color: var(--correct); font-weight: 600; }
+
+/* ============ 弹窗/模态 ============ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+  padding: 20px;
+}
+.modal {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+  padding: 32px;
+  max-width: 480px;
+  width: 100%;
+  animation: slideUp 0.3s ease;
+}
+.modal h3 { margin-bottom: 16px; font-size: 18px; }
+.modal .btn-row { justify-content: flex-end; }
+
+/* ============ 题库管理 ============ */
+.import-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 30px;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--transition);
+  background: #FAFAF8;
+}
+.import-zone:hover { border-color: var(--primary); background: #FDF2F4; }
+.import-zone .icon { font-size: 40px; margin-bottom: 8px; }
+.import-zone .text { font-size: 14px; color: var(--text-secondary); }
+.import-zone input[type=file] { display: none; }
+
+.chapter-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chapter-tag {
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #F5F2EB;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+/* ============ 空状态 ============ */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+}
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state p { font-size: 15px; margin-bottom: 4px; }
+
+/* ============ 动画 ============ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes popIn {
+  0% { transform: scale(0.8); opacity: 0; }
+  70% { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop { animation: popIn 0.35s ease; }
+
+/* ============ Toast ============ */
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  border-radius: 24px;
+  font-weight: 600;
+  font-size: 14px;
+  z-index: 200;
+  animation: slideUp 0.3s ease;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+.toast-success { background: var(--correct); color: #fff; }
+.toast-error { background: var(--wrong); color: #fff; }
+.toast-info { background: #333; color: #fff; }
+
+/* ============ 响应式 ============ */
+@media (max-width: 600px) {
+  .container { padding: 12px 12px 40px; }
+  .card { padding: 20px 16px; }
+  .header h1 { font-size: 22px; }
+  .home-stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat-card { padding: 16px 12px; }
+  .stat-card .num { font-size: 28px; }
+  .question-text { font-size: 16px; }
+  .btn { padding: 10px 18px; font-size: 14px; }
+  .setup-input-group { flex-direction: column; align-items: stretch; }
+  .setup-input-group input { width: 100%; }
+  .result-score { font-size: 42px; }
+  .btn-row { flex-direction: column; }
+  .btn-row .btn { width: 100%; }
+}
+
+/* 训练记录删除按钮：悬停才显示 */
+.session-delete-btn {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  font-size: 18px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  line-height: 1;
+  padding: 1px 5px;
+  border-radius: 4px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.session-card:hover .session-delete-btn {
+  opacity: 1;
+}
+.session-delete-btn:hover {
+  color: var(--wrong);
+  background: #FDF0F0;
+}
+
+/* 打印样式 */
+@media print {
+  body { background: #fff; }
+  .container { max-width: 100%; padding: 0; }
+  .btn, .header .subtitle { display: none; }
+  .card { box-shadow: none; border: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <!-- 动态渲染 -->
+</div>
+
+<!-- Toast 容器 -->
+<div id="toast-container"></div>
+
+<script>
+// ============================================================
+//  数据层
+// ============================================================
+
+const STORAGE_KEY_BANK = 'historyQuiz_questionBank';
+const STORAGE_KEY_WRONG = 'historyQuiz_wrongBook';
+const STORAGE_KEY_SESSIONS = 'historyQuiz_sessions';
+
+/** 加载题库 */
+function loadBank() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_BANK);
+    return raw ? JSON.parse(raw) : getDefaultQuestions();
+  } catch { return getDefaultQuestions(); }
+}
+
+/** 保存题库 */
+function saveBank(bank) {
+  localStorage.setItem(STORAGE_KEY_BANK, JSON.stringify(bank));
+}
+
+/** 加载错题本（持久化累计） */
+function loadWrongBook() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_WRONG);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+/** 保存错题本 */
+function saveWrongBook(book) {
+  localStorage.setItem(STORAGE_KEY_WRONG, JSON.stringify(book));
+}
+
+/** 加载历史训练记录 */
+function loadSessions() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_SESSIONS);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+/** 保存训练记录 */
+function saveSessions(sessions) {
+  localStorage.setItem(STORAGE_KEY_SESSIONS, JSON.stringify(sessions));
+}
+
+// ============================================================
+//  默认示例题库（后续可替换）
+// ============================================================
+// Auto-generated question bank
+// Total: 422, Single: 223, Multiple: 123, TrueFalse: 76
+function getDefaultQuestions() {
+  return [
+    { id:1, type:'single', chapter:1, question:'林则徐被称为“近代中国睁眼看世界第一人”，他主持节译了英国人慕瑞的《世界地理大全》，编成（）一书。', options:["《筹海篇》", "《四洲志》", "《海国图志》", "《盛世危言》"], answer:'B' },
+    { id:2, type:'single', chapter:1, question:'1898年，（）强租山东的胶州湾，把山东划为其势力范围。', options:["美国", "英国", "法国", "德国"], answer:'D' },
+    { id:3, type:'single', chapter:1, question:'1859年，海关总税务司署在上海设立，（）成为第一任总税务司。', options:["美国公使田贝", "英国人李泰国", "英国公使普鲁斯", "英国人赫德"], answer:'B' },
+    { id:4, type:'single', chapter:1, question:'1842年6月，英军集中兵力猛攻长江门户吴淞炮台，江南提督（）率领守军，顽强抵抗，英勇杀敌，最终英勇牺牲。', options:["邓世昌", "刘永福", "冯子材", "陈化成"], answer:'D' },
+    { id:5, type:'single', chapter:1, question:'（）自1863年任总税务司开始，直到1908年回国，掌握中国海关大权达40余年之久。', options:["英国人赫德", "美国公使田贝", "英国公使普鲁斯", "英国人李泰国"], answer:'A' },
+    { id:6, type:'single', chapter:1, question:'（）之后，中国开始逐步丧失了关税自主权。', options:["中法战争", "甲午战争", "第二次鸦片战争", "鸦片战争"], answer:'D' },
+    { id:7, type:'single', chapter:1, question:'中国半殖民地半封建社会最主要的矛盾是（）。', options:["封建主义与人民大众的矛盾", "资产阶级与工人阶级的矛盾", "帝国主义与中华民族的矛盾", "地主阶级与农民阶级的矛盾"], answer:'C' },
+    { id:8, type:'single', chapter:1, question:'中国近代社会的两对主要矛盾是互相交织在一起的，而帝国主义和中华民族的矛盾，是最主要的矛盾。但是，在某个阶段、某个时期，阶级矛盾也会上升为主要矛盾，民族矛盾退居次要地位。以下根源于阶级矛盾上升为主要矛盾的事件是（）。', options:["义和团运动", "辛亥革命", "鸦片战争", "甲午战争"], answer:'B' },
+    { id:9, type:'single', chapter:1, question:'1887年，（）胁迫清政府订立通商条约，允许其“永居管理澳门”。', options:["西班牙", "匈牙利", "葡萄牙", "意大利"], answer:'C' },
+    { id:10, type:'single', chapter:1, question:'1895年4月17日，日本强迫清政府签订（），条约规定，中国割让辽东半岛、台湾全岛及其附属岛屿、澎湖列岛给日本。该条约的签订标志着甲午中日战争的结束，给中国带来了深重的民族危机，半殖民地化程度大大加深。', options:["《北京条约》", "《辛丑条约》", "《望厦条约》", "《马关条约》"], answer:'D' },
+    { id:11, type:'single', chapter:1, question:'1885年3月，爱国将领（）指挥清军在中越边境前线大败法军，取得镇南关大捷和谅山大捷。', options:["刘永福", "刘铭传", "冯子材", "吴彭年"], answer:'C' },
+    { id:12, type:'single', chapter:1, question:'鸦片战争以来，资本-帝国主义列强发动了一次又一次的侵华战争，如中日甲午战争、八国联军侵华战争。每一次战争之后，资本-帝国主义列强都强迫清政府签订不平等条约，侵占中国领土、划分势力范围、勒索巨额赔款，极大地破坏了中国的主权和领土完整。资本-帝国主义侵略中国的最终目的是（）。', options:["把中国卷入资本主义的世界市场", "瓜分中国、灭亡中国", "宣扬殖民主义奴化思想", "把中国当权者变成自己的代理人和驯服工具"], answer:'B' },
+    { id:13, type:'single', chapter:1, question:'（）标志着世界历史开始进入资本主义时代。', options:["17至18世纪的启蒙运动", "19世纪末20世纪初帝国主义形成", "18世纪60年代起的工业革命", "1640年的英国资产阶级革命"], answer:'D' },
+    { id:14, type:'single', chapter:1, question:'（）是中国封建社会的基本生产结构。', options:["资本主义机器生产", "以个体家庭为单位并与家庭手工业牢固结合的小农经济", "以物易物的自然经济", "资本主义性质的手工工场"], answer:'B' },
+    { id:15, type:'single', chapter:1, question:'中国沦为半殖民地半封建社会的过程中，最早出现的一个新的社会阶级是（）。', options:["官僚买办资产阶级", "民族资产阶级", "工人阶级", "城市小资产阶级"], answer:'C' },
+    { id:16, type:'single', chapter:1, question:'提出设立议院，实行“君民共主”制度主张的是（）。', options:["徐桐", "刚毅", "郑观应", "翁同龢"], answer:'C' },
+    { id:17, type:'single', chapter:1, question:'清朝政府同外国侵略者签订的第一个不平等条约是（）。', options:["《马关条约》", "《南京条约》", "《天津条约》", "《北京条约》"], answer:'B' },
+    { id:18, type:'single', chapter:1, question:'在甲午战争后，严复翻译的《天演论》所宣传的重要思想是（）。', options:["“物竞天择，适者生存”", "“天下兴亡，匹夫有责”", "“师夷长技以制夷”", "“中学为体，西学为用"], answer:'A' },
+    { id:19, type:'single', chapter:1, question:'资本-帝国主义侵略、压迫中国人民的过程，同时也是中国人民反抗它们的侵略、压迫的过程。中国近代史上中国人民第一次大规模的反侵略武装斗争是（）。', options:["义和团抗击八国联军", "太平天国抗击洋枪队斗争", "台湾高山族人民抵抗美军", "三元里人民抗英斗争"], answer:'D' },
+    { id:20, type:'single', chapter:1, question:'1840年，英国发动侵略中国的（），中国历史发展从此发生重大转折。', options:["黄海海战", "鸦片战争", "八国联军侵华战争", "第二次鸦片战争"], answer:'B' },
+    { id:21, type:'single', chapter:1, question:'《海国图志》和《资政新篇》的相似之处在于都主张（）。', options:["在中国发展资本主义", "向西方学习", "进行政治、经济、文化制度的改革", "进行资产阶级思想启蒙运动"], answer:'B' },
+    { id:22, type:'single', chapter:1, question:'列强在侵华战争中公开抢劫中国的财富，肆意破坏中国的文物和古迹。最典型的是（）抢劫了清朝皇帝的离宫圆明园。', options:["俄国军队", "美国军队", "八国联军", "英法联军"], answer:'D' },
+    { id:23, type:'single', chapter:1, question:'1894年甲午战争中，海军提督（）率北洋舰队从到朝鲜返航途中遇上日本联合舰队12艘军舰来袭，迎敌而上、奋力反击。', options:["陈化成", "关天培", "丁汝昌", "冯子材"], answer:'C' },
+    { id:24, type:'single', chapter:1, question:'1901年（）规定，外国军队有权在北京使馆区和北京至大沽、山海关一线包括天津、唐山等12处“留兵驻守”。', options:["《南京条约》", "《辛丑条约》", "《马关条约》", "《天津条约》"], answer:'B' },
+    { id:25, type:'single', chapter:1, question:'从鸦片战争开始，外国资本-帝国主义不断入侵中国。但是，帝国主义列强始终不能灭亡和瓜分中国。帝国主义列强不能灭亡和瓜分近代中国的根本原因是（）。', options:["晚清政府的军事抵抗", "帝国主义列强之间的矛盾", "中国资产阶级开始登上历史舞台", "中华民族进行的不屈不挠的反侵略斗争"], answer:'D' },
+    { id:26, type:'single', chapter:1, question:'中法战争期间，法舰进犯淡水，都被督办台湾事务大臣（）指挥守军击退。', options:["吴彭年", "刘永福", "冯子材", "刘铭传"], answer:'D' },
+    { id:27, type:'single', chapter:1, question:'近代中国“睁眼看世界第一人”是（）。', options:["林则徐", "魏源", "洪仁圩", "龚自珍"], answer:'A' },
+    { id:28, type:'single', chapter:1, question:'1895年，（）写了《救亡决论》一文，响亮地喊出了“救亡”的口号。', options:["严复", "王韬", "郑观应", "魏源"], answer:'A' },
+    { id:29, type:'single', chapter:1, question:'鸦片战争前夕，中国是封建的国家，鸦片战争后，独立的中国变成半殖民地的中国，封建的中国变成半封建的中国，这里的“半封建”是指（）。', options:["中国已经不是完全的封建社会了，自然经济受到破坏，资本主义不断发展", "封建经济占据国家经济的一半", "中国丧失完全的独立", "封建剥削制度的根本动摇"], answer:'A' },
+    { id:30, type:'single', chapter:1, question:'鸦片战争前，中国是一个独立、统一的中央集权的封建国家；鸦片战争后，资本-帝国主义列强强迫中国签订一系列不平等条约，使得中国的社会性质发生了深刻变化，成为（）。', options:["半殖民地半封建社会", "资本主义社会", "殖民地社会", "封建社会"], answer:'A' },
+    { id:31, type:'single', chapter:1, question:'近代以来中华民族面临着争取民族独立、人民解放和实现国家富强、人民幸福这两大历史任务。无数的志士仁人，一代又一代的中国人，为此进行了不屈不挠、英勇顽强的斗争。近代以来的历史表明，要争得民族独立和人民解放，必须首先（）。', options:["集中力量进行现代化建设", "进行反帝反封建的民主革命", "发展民族工商业", "学习外国先进的军事和科学技术"], answer:'B' },
+    { id:32, type:'single', chapter:1, question:'外国资产阶级在中国的通商口岸开设洋行，垄断性地经营进出口贸易，这样导致的恶果是（）。', options:["外国资产阶级逐步控制了近代中国的进出口贸易", "近代中国的进出口贸易进一步发展起来", "近代中国从事进出口贸易的商家数量大大增加", "近代中国的民族资产阶级壮大了"], answer:'A' },
+    { id:33, type:'single', chapter:1, question:'资本-帝国主义侵略、压迫中国人民的过程，同时也是中国人民反抗它们的侵略、压迫的过程。中国近代史上中国人民第一次大规模的反侵略武装斗争是（）。', options:["义和团的抗击八国联军斗争", "三元里人民的抗英斗争", "台湾高山族人民的抗日斗争", "太平天国的抗击洋枪队斗争"], answer:'B' },
+    { id:34, type:'single', chapter:1, question:'自近代以来，资本-帝国主义列强采取种种方式控制中国政府，操纵中国的内政、外交，其中（）导致外国人可以在中国横行不法，中国政府却无权干预。', options:["外国公使常驻北京", "中国海关被外国人把持", "列强在中国享有领事裁判权", "列强向清政府供应军火、船只"], answer:'C' },
+    { id:35, type:'single', chapter:1, question:'资本-帝国主义列强对中国的侵略，首先和主要的是（）。', options:["军事侵略", "政治控制", "经济掠夺", "文化渗透"], answer:'A' },
+    { id:36, type:'single', chapter:1, question:'（）主持节译了《世界地理大全》，编成叙述世界五大洲30多个国家的地理、历史等情况的《四洲志》一书。', options:["魏源", "林则徐", "王韬", "郑观应"], answer:'B' },
+    { id:37, type:'single', chapter:1, question:'台湾绅民发布檄文，表示“愿人人战死而失台，决不愿拱手而让台”表达了誓与台湾共存亡的决心，发生在（）签订之后。', options:["《南京条约》", "《天津条约》", "《辛丑条约》", "《马关条约》"], answer:'D' },
+    { id:38, type:'single', chapter:1, question:'1898年4月，（）在保国会的演说中，把中华民族普遍产生的亡国灭种的危机感表达得淋滴尽致。', options:["梁启超", "郑观应", "康有为", "严复"], answer:'C' },
+    { id:39, type:'single', chapter:1, question:'帝国主义列强对中国的争夺和瓜分的图谋，在（）爆发后达到高潮。', options:["八国联军侵华战争", "第二次鸦片战争", "中日甲午战争", "中法战争"], answer:'C' },
+    { id:40, type:'single', chapter:1, question:'1870年代，中亚浩罕汗国将领阿古柏在英、俄支持下，侵占新疆。（）受命率兵展开收复新疆的军事行动，经过两年的浴血奋战，收复新疆，一举粉碎了分裂势力，捍卫了民族利益和民族尊严，维护了国家领土和主权的完整。', options:["李鸿章", "张之洞", "左宗棠", "奕䜣"], answer:'C' },
+    { id:41, type:'single', chapter:1, question:'近代中国半殖民地半封建社会的矛盾，呈现出错综复杂的状况。其中，贯穿整个中国半殖民地半封建社会的始终，并对中国近代社会的发展变化起着决定性作用的最主要的矛盾是（）。', options:["农民阶级和地主阶级的矛盾", "帝国主义和中华民族的矛盾", "封建主义和人民大众的矛盾", "无产阶级和资产阶级的矛盾"], answer:'B' },
+    { id:42, type:'single', chapter:1, question:'（）翻译了《天演论》，用“物竞天择”“适者生存”的社会进化论思想，为亡国灭种的危机意识和民族意识提供了理论根据。', options:["郑观应", "梁启超", "严复", "康有为"], answer:'C' },
+    { id:43, type:'single', chapter:1, question:'1894年甲午战争中，“致远”号管带（）下令向日舰“吉野”号猛撞，不幸被鱼雷击中，船体炸裂沉没，全舰250名官兵壮烈牺牲。', options:["丁汝昌", "林泰曾", "刘步蟾", "邓世昌"], answer:'D' },
+    { id:44, type:'single', chapter:1, question:'中国民主革命的主力军是（）。', options:["工人阶级", "小资产阶级", "农民阶级", "民族资产阶级"], answer:'C' },
+    { id:45, type:'single', chapter:1, question:'孙中山先生是伟大的民族英雄、伟大的爱国主义者、中国民主革命的伟大先驱，一生以革命为己任，立志救国救民，为中华民族作出了彪炳史册的贡献。早在青年时代，孙中山先生目睹山河破碎、生灵涂炭，就提出（）。', options:["“进者存而传焉，不进者病而亡焉”", "“四万万人齐下泪，天涯何处是神州？”", "“吾国四千余年大梦之唤醒，实自甲午战败割台湾、偿二百兆以后始也”", "“亟拯斯民于水火，切扶大厦之将倾”"], answer:'D' },
+    { id:46, type:'single', chapter:1, question:'八国联军侵华战争时签订的（），规定中国应支付的赔款额高达4.5亿两白银，分39年还清，本息合计近10亿两之巨。', options:["《北京条约》", "《辛丑条约》", "《马关条约》", "《南京条约》"], answer:'B' },
+    { id:47, type:'single', chapter:1, question:'1895年，（）强迫清政府签订《马关条约》，割去中国台湾全岛及所有附属各岛屿和澎湖列岛。', options:["美国", "日本", "法国", "英国"], answer:'B' },
+    { id:48, type:'single', chapter:1, question:'（）是近代中国睁眼看世界的第一人。', options:["林则徐", "魏源", "郑观应", "王韬"], answer:'A' },
+    { id:49, type:'single', chapter:1, question:'1840年，英国发动了侵略中国的鸦片战争，中国历史的发展从此发生重大转折。鸦片战争之所以被称为中国近代史的起点，是因为（）。', options:["农民起义规模空前", "民族意识已经普遍觉醒", "清王朝内部满汉民族矛盾急剧恶化", "中国的封建社会逐步变成了半殖民地半封建社会"], answer:'D' },
+    { id:50, type:'single', chapter:1, question:'甲午战争后，严复翻译《天演论》所宣传的重要思想是（）。', options:["“物竞天择，适者生存”", "“中学为体，西学为用”", "“师夷长技以制夷”", "“天下兴亡，匹夫有责”"], answer:'A' },
+    { id:51, type:'single', chapter:1, question:'资本-帝国主义列强为了在中国获得利益，对中国进行了多种方式的侵略，其中首先和主要的侵略方式是（）。', options:["文化渗透", "政治控制", "经济掠夺", "军事侵略"], answer:'D' },
+    { id:52, type:'single', chapter:1, question:'外国资本在中国设立的（），是它们对中国进行资本输出的枢纽，是列强对华经济侵略的中心。', options:["铁路", "矿场", "银行", "工厂"], answer:'C' },
+    { id:53, type:'single', chapter:1, question:'帝国主义列强掀起瓜分中国的狂潮是在（）。', options:["八国联军战争爆发后", "第二次鸦片战争爆发后", "第一次鸦片战争爆发后", "中日甲午战争爆发后"], answer:'D' },
+    { id:54, type:'single', chapter:1, question:'在中国封建社会的经济中，（）占主导地位。', options:["封建地主土地所有制经济", "垄断资本主义经济", "封建农奴制经济", "自由交换的商品经济"], answer:'A' },
+    { id:55, type:'single', chapter:1, question:'19世纪前期，（）已经基本上完成工业革命，成为世界资本主义最强大的国家。', options:["英国", "日本", "美国", "法国"], answer:'A' },
+    { id:56, type:'single', chapter:1, question:'帝国主义的侵略给中华民族带来了巨大的灾难。但是，列强发动的侵华战争以及中国反侵略战争的失败，极大地促进了中国人的思考、探索和奋起。以下属于中日甲午战争爆发后提出的口号的是（）。', options:["“自强”“求富”", "“师夷长技以制夷”", "“睁眼看世界”", "“振兴中华”"], answer:'D' },
+    { id:57, type:'single', chapter:1, question:'1945年10月25日，中国政府在台湾举行受降仪式。根据《波茨坦公告》，被日本占领50年之久的台湾以及澎湖列岛，由中国收回。这成为抗日战争取得完全胜利的重要标志。中国被迫把领土台湾割让给日本的不平等条约是（）。', options:["《瑷珲条约》", "《马关条约》", "《北京条约》", "《南京条约》"], answer:'B' },
+    { id:58, type:'single', chapter:1, question:'（）于1858年胁迫黑龙江将军奕山与之签订《瑷珲条约》，割去黑龙江以北60万平方公里领土。', options:["美国", "英国", "法国", "俄国"], answer:'D' },
+    { id:59, type:'single', chapter:1, question:'以下人民群众的反侵略斗争中，（）不是发生在八国联军侵华战争时期。', options:["太平军在浙江慈溪击伤“常胜军”统领、美国人华尔", "义和团和清军在天津老龙头火车站与侵略者拼死鏖战", "义和团与清军在东北抗击沙俄侵略军", "义和团在廊坊袭击和围困八国联军2000多人"], answer:'A' },
+    { id:60, type:'single', chapter:1, question:'1849年，葡萄牙武力强占（）。', options:["中国台湾全岛及所有附属各岛屿和澎湖列岛", "辽东半岛", "香港岛", "澳门半岛"], answer:'D' },
+    { id:61, type:'single', chapter:1, question:'从1840年至1919年的80年间，中国在历次反侵略战争中失败的根本原因是（）。', options:["社会制度的腐败", "西方列强的强大", "经济技术的落后", "军事力量的薄弱"], answer:'A' },
+    { id:62, type:'single', chapter:1, question:'鸦片战争以后，先进的中国人开始睁眼看世界了；中日甲午战争以后，中国人民的民族意识开始普遍觉醒。近代中国睁眼看世界的第一人是（）。', options:["魏源", "林则徐", "梁启超", "康有为"], answer:'B' },
+    { id:63, type:'single', chapter:1, question:'“允许外国公使常驻北京”出自（）。', options:["《天津条约》", "《南京条约》", "《马关条约》", "《辛丑条约》"], answer:'A' },
+    { id:64, type:'single', chapter:1, question:'八国联军侵占北京后，（）发布镇压义和团的上谕，称“义和团实为肇祸之由……非痛加铲除不可”，并命令各地文武官员对义和团要“行查办，务净根株”。', options:["溥仪皇帝", "光绪皇帝", "摄政王载沣", "慈禧太后"], answer:'D' },
+    { id:65, type:'single', chapter:1, question:'1842年，英国强迫清政府签订《南京条约》，把（）割让给英国。', options:["辽东半岛", "香港岛", "中国台湾全岛及所有附属各岛屿和澎湖列岛", "澳门半岛"], answer:'B' },
+    { id:66, type:'single', chapter:1, question:'19世纪初，英国工业迅猛发展，（）成为资本主义世界的工业中心。', options:["牛津", "爱丁堡", "利物浦", "伦敦"], answer:'D' },
+    { id:67, type:'single', chapter:1, question:'中国近代史，是一部充满磨难、落后挨打的悲惨屈辱史，更是一部中华民族抵抗外来侵略、实现民族独立的伟大斗争史。率先发出“振兴中华”呐喊的是（）。', options:["梁启超", "孙中山", "严复", "康有为"], answer:'B' },
+    { id:68, type:'single', chapter:1, question:'近代以来中华民族面临着争取民族独立、人民解放和实现国家富强、人民富裕两大历史任务。近代中国的历史表明，要争得民族独立和人民解放，必须首先（）。', options:["进行反帝反封建的民主革命", "废除封建地主土地所有制", "改变经济技术落后的面貌", "发展教育提高国民素质"], answer:'A' },
+    { id:69, type:'single', chapter:1, question:'（）从俄国手中攫得租自中国的旅顺口和大连湾、长春至旅顺口的铁路及其他有关权益，并在旅顺设置“关东总督府”。', options:["法国", "美国", "日本", "英国"], answer:'C' },
+    { id:70, type:'single', chapter:1, question:'（）的抗英斗争，是中国近代史上中国人民第一次大规模的反侵略武装斗争，显示了中国人民不甘屈服和敢于斗争的英雄气概。', options:["西藏人民", "三元里人民", "天津大沽炮台守军", "香港中国造船工人"], answer:'B' },
+    { id:71, type:'single', chapter:1, question:'（）是近代中国最革命的阶级，是中国新生产力的代表。', options:["工人阶级", "小资产阶级", "农民阶级", "民族资产阶级"], answer:'A' },
+    { id:72, type:'single', chapter:1, question:'（）在所著《盛世危言》中提出大力发展民族工商业，同西方国家进行“商战”，设立议院，实行“君民共主”制度等主张。', options:["王韬", "严复", "郑观应", "张之洞"], answer:'C' },
+    { id:73, type:'single', chapter:1, question:'（）签订后，台湾人民反对割台，与总兵刘永福所率领的黑旗军共同抗击日本侵略。', options:["《马关条约》", "《南京条约》", "《辛丑条约》", "《天津条约》"], answer:'A' },
+    { id:74, type:'single', chapter:1, question:'孙中山在谈到义和团运动的时候曾经说过，义和团“用大刀、肉体和联军相搏，虽然被联军打死了几万人，伤亡枕藉，还是前仆后继，其勇锐之气殊不可当，真是令人惊奇佩服。所以经过那次血战之后，外国人才知道中国还有民族思想，这种民族是不可消灭的”。孙中山的这段话告诉我们一个不容抹杀的基本的历史事实，即义和团运动（）。', options:["阻止了中国的半殖民地化进程", "是中国近代史上中国人民第一次大规模的反侵略武装斗争", "在粉碎帝国主义列强瓜分中国的斗争中发挥了重大的历史作用", "扭转了中国在对抗帝国主义侵略中的被动局面"], answer:'C' },
+    { id:75, type:'single', chapter:1, question:'1840年至1842年英国发动侵略中国的鸦片战争，以清朝政府被迫签订《南京条约》而告结束。战后，英方利用清朝政府对国际惯例和己方利益的无知，引诱清方就通商口岸的各项制度在南京和广东继续谈判。1843年10月，英方又迫使中国签订了（）。', options:["《黄埔条约》", "《北京条约》", "《虎门条约》", "《望厦条约》"], answer:'C' },
+    { id:76, type:'single', chapter:1, question:'魏源编成（）一书，介绍了世界各国的历史、地理，总结鸦片战争经验教训，论述海防战略战术以及西洋科技船炮图说等等。', options:["《救亡决论》", "《海国图志》", "《盛世危言》", "《天演论》"], answer:'B' },
+    { id:77, type:'multiple', chapter:1, question:'19世纪70年代以后，中国官吏和知识分子中少数爱国的有识之士，开始考虑中国从传统社会向现代社会转变的问题。郑观应的《盛世危言》就是关于这一问题思考的代表作。他不仅主张学习西方的科学技术，同时也要求吸纳西方的政治、经济学说，具有重要的思想启蒙意义。郑观应主张（）。', options:["实行“君民共主”制度", "大力发展民族工商业", "建立资产阶级共和国", "同西方国家进行“商战”"], answer:["A", "B", "D"] },
+    { id:78, type:'multiple', chapter:1, question:'近代中国半殖民地半封建社会的矛盾呈现出错综复杂的状况，包括（）等矛盾。', options:["资产阶级与地主阶级的矛盾", "农民阶级与地主阶级的矛盾", "无产阶级与资产阶级的矛盾", "中华民族与资本-帝国主义的矛盾"], answer:["A", "B", "C", "D"] },
+    { id:79, type:'multiple', chapter:1, question:'第一次鸦片战争后，中国与各侵略国签订了第一批不平等条约，其中主要有（）。', options:["中美《望厦条约》", "中英《南京条约》", "中英《虎门条约》", "中法《黄埔条约》"], answer:["A", "B", "C", "D"] },
+    { id:80, type:'multiple', chapter:1, question:'受到鸦片战争失败的强烈刺激，中国官吏和知识分子中少数爱国的有识之士，开始注意了解国际形势，研究外国史地，总结失败教训，寻找救国的道路和御敌的方法。郑观应在所著《盛世危言》中提出了一系列具有重要的思想启蒙意义的主张，主要有（）。', options:["同西方国家进行“商战”", "实行共和制度", "设立议院", "大力发展民族工商业"], answer:["A", "C", "D"] },
+    { id:81, type:'multiple', chapter:1, question:'中国古代物质文明和精神文明丰富多彩、灿烂辉煌，表现为（）。', options:["古代中国的哲学思想博大精深", "文学艺术高峰迭起", "典籍文献浩如烟海", "古代中国的经济发展和科学技术长期处于世界领先地位"], answer:["A", "B", "C", "D"] },
+    { id:82, type:'multiple', chapter:1, question:'下列条约中涉及香港的有（）。', options:["《北京条约》", "《辛丑条约》", "《南京条约》", "《展拓香港界址专条》"], answer:["A", "C", "D"] },
+    { id:83, type:'multiple', chapter:1, question:'资本-帝国主义列强在中国（），获取超额利润，压制中国民族资本主义经济的发展。', options:["开发矿山", "开设工厂", "开办银行", "修筑铁路"], answer:["A", "B", "C", "D"] },
+    { id:84, type:'multiple', chapter:1, question:'随着近代中国从封建社会逐步演变为半殖民地半封建社会，中国社会的阶级关系也发生了深刻的变动，体现在（）。', options:["诞生了新的阶级资产阶级", "有的农民破产或失去土地后流入城市，成为产业工人的后备军", "诞生了新兴的被压迫阶级工人阶级", "有的地主直接创办或参股民营企业，转化为资本家"], answer:["A", "B", "C", "D"] },
+    { id:85, type:'multiple', chapter:1, question:'在半封建半殖民地的中国，民族资本主义经济是一种与新生产力相联系的先进的生产方式和经济成分，它对发展现代技术、发展社会生产力具有积极作用。但是，在半封建半殖民地的中国，民族资本主义经济的发展受到了多方面的阻碍，在中国整个资本主义经济中不占主体地位，始终没有成为中国社会经济的主要形式。中国民族资本主义经济受到的阻碍包括（）。', options:["官僚资本的排挤", "军阀官僚政府的压榨", "外国资本的压迫", "封建生产关系的束缚"], answer:["A", "B", "C", "D"] },
+    { id:86, type:'multiple', chapter:1, question:'19世纪70至80年代，列强从侵占中国周边邻国发展到蚕食中国边疆地区，使中国陷入“边疆危机”，体现在（）。', options:["英国从印度侵入西藏", "俄国从中亚入侵新疆", "法国从越南侵犯广西", "美国从缅甸入侵云南"], answer:["A", "B", "C"] },
+    { id:87, type:'multiple', chapter:1, question:'随着近代中国从封建社会逐步演变为半殖民地半封建社会，新产生的阶级有（）。', options:["工人阶级", "资产阶级", "农民阶级", "地主阶级"], answer:["A", "B"] },
+    { id:88, type:'multiple', chapter:1, question:'资本-帝国主义列强对中国进行经济侵略的方式有（）。', options:["强迫中国支付巨额的战争赔款", "剥夺中国的关税自主权", "控制中国的通商口岸", "实行商品倾销和资本输出"], answer:["A", "B", "C", "D"] },
+    { id:89, type:'multiple', chapter:1, question:'在近代，帝国主义列强不能共同瓜分中国和对中国实行直接殖民统治的原因包括（）。', options:["帝国主义列强间争夺中国的矛盾无法协调", "中国长期以来一直是一个统一的大国", "中国人民顽强、持久的反抗", "清王朝广泛动员人民群众"], answer:["A", "B", "C"] },
+    { id:90, type:'multiple', chapter:1, question:'1840年，英国发动了鸦片战争，中国历史的发展从此发生重大转折。鸦片战争成为中国近代史的起点。这是因为，随着西方列强的入侵，（）。', options:["中国开始落后于西方资本主义国家", "无产阶级与资产阶级的矛盾上升为占支配地位的主要矛盾", "中国人民逐渐开始了反帝反封建的资产阶级民主革命", "中国的封建社会逐步变成了半殖民地半封建社会"], answer:["C", "D"] },
+    { id:91, type:'multiple', chapter:1, question:'19世纪70年代以后，（）等人不仅主张学习西方的科学技术，同时也要求吸纳西方的政治、经济学说。', options:["薛福成", "郑观应", "王韬", "马建忠"], answer:["A", "B", "C", "D"] },
+    { id:92, type:'multiple', chapter:1, question:'1840年至1919年期间，中国人民的历次反侵略战争都以失败告终，从中国内部因素分析，其原因是（）。', options:["清政府的昏庸无能", "社会制度的腐败", "经济技术的落后", "土地制度的变动"], answer:["A", "B", "C"] },
+    { id:93, type:'multiple', chapter:1, question:'资本帝国主义列强对中国进行文化渗透，其目的是（）。', options:["摧毁中国人的民族自尊心和自信心", "麻醉中国人民的精神", "帮助中国弘扬传统文化", "宣扬殖民主义奴化思想"], answer:["A", "B", "D"] },
+    { id:94, type:'multiple', chapter:1, question:'19世纪70年代以后，王韬、薛福成、马建忠、郑观应等人不仅主张学习西方的科学技术，同时也要求吸纳西方的政治、经济学说。他们的共同特点是具有（）。', options:["—定程度反对封建专制的民主思想", "希望中国独立富强的爱国思想", "比较强烈的反对外国侵略的爱国思想", "明确追求实行民主共和制度的思想"], answer:["A", "B", "C"] },
+    { id:95, type:'multiple', chapter:1, question:'建立资产阶级共和国方案在中国行不通，首先是因为民族资本主义经济的特点决定了民族资产阶级没有勇气和能力去领导人民进行反帝反封建的革命斗争，不能为资产阶级共和国扫清障碍。民族资本主义经济的特点包括（）。', options:["与封建势力有千丝万缕的联系", "在国民经济中所占比重很小，始终没有成为中国社会经济的主要形式", "民族资本所经营的工业，规模狭小，技术设备落后，劳动生产率低", "民族工业中，工业资本所占的比重小，并以轻工业为主，缺乏重工业基础"], answer:["A", "B", "C", "D"] },
+    { id:96, type:'multiple', chapter:1, question:'鸦片战争之所以成为中国近代史的起点，是因为鸦片战争之后，随着外国资本主义的入侵（）。', options:["中国的封建社会逐步变成了半殖民地半封建社会", "中国人民逐渐开始了反帝反封建的资产阶级民主革命", "中国工人阶级开始以独立的姿态登上历史舞台", "中国人民对帝国主义的认识进入到理性的阶段"], answer:["A", "B"] },
+    { id:97, type:'multiple', chapter:1, question:'通过《瑷珲条约》以及（）一系列不平等条约，俄国共侵占中国领土150多万平方公里。', options:["中俄《北京条约》", "《辛丑条约》", "《改订伊犁条约》", "《勘分西北界约记》"], answer:["A", "C", "D"] },
+    { id:98, type:'multiple', chapter:1, question:'资本-帝国主义列强侵占中国领土，划分势力范围，主要体现在（）。', options:["获得了在中国领土上驻兵的特权", "霸占中国通商口岸内的土地，设立完全由外国直接控制和统治的租界", "迫使清政府签订不平等条约，破坏中国的主权和领土完整", "剥夺中国的关税自主权"], answer:["A", "B", "C"] },
+    { id:99, type:'multiple', chapter:1, question:'资本-帝国主义列强对中国进行军事侵略包括（）。', options:["勒索赔款，抢掠财富", "侵占中国领土，划分势力范围", "控制中国内政", "发动侵略战争，屠杀中国人民"], answer:["A", "B", "D"] },
+    { id:100, type:'multiple', chapter:1, question:'中国工人阶级有（）的特点。', options:["纪律组织性弱", "非常团结", "受剥削最深", "革命性最强"], answer:["B", "C", "D"] },
+    { id:101, type:'multiple', chapter:1, question:'外国教会中的某些势力还利用宣传宗教和西学的名义，为资本-帝国主义的侵略制造舆论，如（）。', options:["撰写文章《两个强盗》，控诉巴特农神庙的悲剧在圆明园重新上演", "通过兴办教育，传播其价值理念", "大肆宣扬“种族优劣论”", "通过在中国办的某些报纸、杂志，翻译、出版的某些书刊，宣扬殖民主义奴化思想"], answer:["B", "C", "D"] },
+    { id:102, type:'multiple', chapter:1, question:'17世纪下半叶至18世纪，中国封建社会走向末世，衰相尽显，危机四伏，具体表现为（）。', options:["经济生产凋敝", "土地高度集中", "实行“海禁”的闭关政策", "大机器生产广泛应用"], answer:["A", "B", "C"] },
+    { id:103, type:'multiple', chapter:1, question:'在错综复杂的近代中国半殖民地半封建社会的矛盾中，占支配地位的主要矛盾是（）。', options:["资产阶级与地主阶级的矛盾", "帝国主义和中华民族的矛盾", "各帝国主义国家在中国争夺的矛盾", "封建主义和人民大众的矛盾"], answer:["B", "D"] },
+    { id:104, type:'multiple', chapter:1, question:'太平天国农民战争后期，太平军曾多次重创（）。', options:["英、法侵略军", "洋枪队“常胜军”", "日本关东军", "洋枪队“常捷军”"], answer:["A", "B", "D"] },
+    { id:105, type:'multiple', chapter:1, question:'1894年7月25日，丰岛海战爆发，甲午战争开始，由于日本蓄谋已久，而清政府仓皇迎战，这场战争以中国战败、北洋水师全军覆没告终。中日甲午战争的惨败（）。', options:["使中国开始变为半殖民地半封建社会", "掀起了列强瓜分中国的狂潮", "标志着以“自强”“求富”为目标的洋务运动的失败", "造成了新的民族危机，激发了新的民族觉醒"], answer:["B", "C", "D"] },
+    { id:106, type:'multiple', chapter:1, question:'中国的民族资产阶级所经营的企业有（）的特点。', options:["大多数规模偏小", "设备落后", "原始积累不足", "技术先进"], answer:["A", "B", "C"] },
+    { id:107, type:'multiple', chapter:1, question:'中国在甲午战争中的失败和接踵而来的瓜分狂潮，使中华民族的各阶级、各阶层普遍产生了亡国灭种的危机感，中国人开始有了普遍的民族意识的觉醒，救亡图存成了时代的主旋律。以下属于甲午战争爆发后救亡图存言论的是（）。', options:["“自强求富”", "“师夷长技以制夷”", "“振兴中华”", "“亟拯斯民于水火，切扶大厦之将倾”"], answer:["C", "D"] },
+    { id:108, type:'multiple', chapter:1, question:'资本-帝国主义列强依仗先进的武器和军事技术，对中国（）。', options:["发动侵略战争", "出兵镇压中国革命", "进行武力威胁", "武装干涉中国的内政"], answer:["A", "B", "C", "D"] },
+    { id:109, type:'multiple', chapter:1, question:'随着近代中国从封建社会逐步演变为半殖民地半封建社会，中国社会的阶级关系也发生了深刻变化，其中包括（）。', options:["地主阶级本身发生了某些变化，有些转化为资本家，大部分仍然依靠地租剥削生活", "农民阶级不再是近代中国社会人数最多的被剥削阶级", "近代中国产生了资产阶级，是在外国资本主义入侵之下由一些买办、商人、地主、官僚转化而来", "诞生了新兴的被压迫阶级工人阶级"], answer:["A", "C", "D"] },
+    { id:110, type:'multiple', chapter:1, question:'为了镇压太平天国农民起义，资本-帝国主义列强的做法有（）。', options:["动用陆海军，对太平军作战", "强迫清政府作出永远禁止中国人成立或加入任何反对它们的组织的承诺", "派外国军官组织并指挥“洋枪队”", "向清政府供应军火、船只"], answer:["A", "C", "D"] },
+    { id:111, type:'multiple', chapter:1, question:'19世纪70至80年代，帝国主义列强从侵占中国周边邻国发展到蚕食中国边疆地区，使中国陷入“边疆危机”。“边疆危机”的主要表现有（）。', options:["英国从印度侵入西藏，从缅甸入侵云南", "法国从越南侵犯广西", "俄国从中亚入侵新疆", "日本吞并琉球、侵犯中国台湾"], answer:["A", "B", "C", "D"] },
+    { id:112, type:'multiple', chapter:1, question:'资本-帝国主义列强对中国进行政治控制包括（）。', options:["把持中国海关及对外事务", "控制中国的内政", "镇压中国人民的反抗", "扶植、收买代理人"], answer:["A", "B", "C", "D"] },
+    { id:113, type:'multiple', chapter:1, question:'近代以来中华民族面临的两大历史任务，就是争取民族独立、人民解放和实现国家富强、人民幸福。两大历史任务之间的关系是（）。', options:["前一个任务为后一个任务创造必要的前提", "后一个任务是前一个任务的最终目的和必然要求", "两大历史任务的实现方式一样", "两大历史任务的内容一样"], answer:["A", "B"] },
+    { id:114, type:'multiple', chapter:1, question:'在近代中国社会的诸矛盾中，占支配地位的主要矛盾是（）。', options:["资产阶级与地主阶级的矛盾", "帝国主义和中华民族的矛盾", "封建主义和人民大众的矛盾", "无产阶级与资产阶级的矛盾"], answer:["B", "C"] },
+    { id:115, type:'multiple', chapter:1, question:'鸦片战争以后，资本-帝国主义列强通过发动侵略战争，强迫中国签订一系列不平等条约，破坏中国的领土主权、领海主权、关税主权、司法主权等，使中国丧失了完全独立的地位。但列强也没有能够如英国在印度那样，对中国实行直接的殖民统治，这是因为（）。', options:["中国人民顽强、持久的反抗", "列强间争夺中国的矛盾无法协调", "中国长期以来是一个统一的大国", "中国的封建势力拒绝与列强合作"], answer:["A", "B", "C"] },
+    { id:116, type:'multiple', chapter:1, question:'鸦片战争前的中国社会是封建社会。鸦片战争后，独立的中国逐步变成半殖民地的社会，封建的中国逐步变成半封建的中国。随着西方列强的入侵，中国已经不是完全的封建社会，这是因为（）。', options:["中国自给自足的自然经济基础遭到破坏", "西方列强用武力将中国卷入世界资本主义经济体系和世界市场", "中国仍然维持着独立国家和政府的名义", "中国出现了资本主义生产关系"], answer:["A", "B", "D"] },
+    { id:117, type:'multiple', chapter:1, question:'英国的鸦片走私造成（）。', options:["银贵钱贱", "直接毒害了中国人的身体和精神", "中国的白银大量外流和财政危机", "加重了劳动人民的负担"], answer:["A", "B", "C", "D"] },
+    { id:118, type:'truefalse', chapter:1, question:'近代中国的经济既不再是完全的封建经济，也不是完全的资本主义经济。', options:["正确", "错误"], answer:'A' },
+    { id:119, type:'truefalse', chapter:1, question:'两千多年来，国家的统一和各民族间经济文化的紧密联系和相互交流是中国历史的主流。', options:["正确", "错误"], answer:'A' },
+    { id:120, type:'truefalse', chapter:1, question:'民族资本家经营的工厂资本雄厚、规模大、技术先进，是外国资本家经营的企业的主要竞争对手。', options:["正确", "错误"], answer:'B' },
+    { id:121, type:'truefalse', chapter:1, question:'英国对华贸易长期处于入超状态，是因为在全面开放对外贸易的情况下英国工业品仍然无法满足中国自然经济的需求。', options:["正确", "错误"], answer:'B' },
+    { id:122, type:'truefalse', chapter:1, question:'殖民主义是适应西方资本主义的发展要求而产生的，并随着资本主义生产方式的演进而发展。', options:["正确", "错误"], answer:'A' },
+    { id:123, type:'truefalse', chapter:1, question:'王韬、郑观应等人的共同特点，是具有强烈的维护专制皇权、维护封建专制的思想。', options:["正确", "错误"], answer:'B' },
+    { id:124, type:'truefalse', chapter:1, question:'中日甲午战争以后，当中华民族面临生死存亡的关头时，中国人才开始有了普遍的民族意识的觉醒。', options:["正确", "错误"], answer:'A' },
+    { id:125, type:'truefalse', chapter:1, question:'中国封建社会的经济中，封建地主土地所有制经济占主导地位。', options:["正确", "错误"], answer:'A' },
+    { id:126, type:'truefalse', chapter:1, question:'资本-帝国主义列强凭借不平等条约所赋予的种种特权，把近代中国变为其倾销商品的市场和取得廉价原料的基地。', options:["正确", "错误"], answer:'A' },
+    { id:127, type:'truefalse', chapter:1, question:'中国封建社会政治的基本特征是实行高度中央集权的封建君主专制制度。', options:["正确", "错误"], answer:'A' },
+    { id:128, type:'truefalse', chapter:1, question:'封建剥削制度的根基是封建地主的土地所有制。', options:["正确", "错误"], answer:'A' },
+    { id:129, type:'truefalse', chapter:1, question:'在19世纪末资本主义进入帝国主义阶段之后，资本输出成为殖民剥削的重要形式。', options:["正确", "错误"], answer:'A' },
+    { id:130, type:'truefalse', chapter:1, question:'在半殖民地半封建的中国，封建势力成为资本-帝国主义压迫、奴役中国人民的社会基础和统治支柱。', options:["正确", "错误"], answer:'A' },
+    { id:131, type:'truefalse', chapter:1, question:'英国殖民者向中国走私鸦片并贩卖给中国民众，目的是牟取暴利及改变贸易逆差。', options:["正确", "错误"], answer:'A' },
+    { id:132, type:'truefalse', chapter:1, question:'中国封建社会的核心是宗族家长制，突出君权、父权、夫权。', options:["正确", "错误"], answer:'A' },
+    { id:133, type:'truefalse', chapter:1, question:'帝国主义侵略中国的最终目的，是要瓜分中国、灭亡中国。', options:["正确", "错误"], answer:'A' },
+    { id:134, type:'truefalse', chapter:1, question:'中国工人阶级的产生晚于中国资产阶级的产生。', options:["正确", "错误"], answer:'B' },
+    { id:135, type:'truefalse', chapter:1, question:'通商口岸大多是资本-帝国主义列强在近代中国进行经济侵略的基地。', options:["正确", "错误"], answer:'A' },
+    { id:136, type:'truefalse', chapter:1, question:'中法战争最终是以“中国不败而败，法国不胜而胜”而告结束的。', options:["正确", "错误"], answer:'A' },
+    { id:137, type:'truefalse', chapter:1, question:'中国古代的农民起义在一定程度上冲击了腐朽、黑暗的统治秩序，直接或间接地推动了社会的发展。', options:["正确", "错误"], answer:'A' },
+    { id:138, type:'truefalse', chapter:1, question:'从1840年至1919年的80年间，历次的反侵略战争都是以中国失败、中国政府被迫签订丧权辱国的条约而告结束的。', options:["正确", "错误"], answer:'A' },
+    { id:139, type:'truefalse', chapter:1, question:'义和团运动是中国近代史上中国人民第一次大规模的反侵略武装斗争。', options:["正确", "错误"], answer:'B' },
+    { id:140, type:'truefalse', chapter:1, question:'当资本-帝国主义向中国发动侵略战争时，近代中国社会中的阶级矛盾会暂时降到次要和服从的地位。', options:["正确", "错误"], answer:'A' },
+    { id:141, type:'truefalse', chapter:1, question:'鸦片战争以后，中国的民族资本主义经济逐渐成为中国社会经济的主要形式。', options:["正确", "错误"], answer:'B' },
+    { id:142, type:'truefalse', chapter:1, question:'在中国封建社会里，地主、商人、高利贷者这三者常常是结合在一起的。', options:["正确", "错误"], answer:'A' },
+    { id:143, type:'truefalse', chapter:1, question:'殖民主义是为资产阶级剥削国内外人民、建立资本主义的世界体系服务的。', options:["正确", "错误"], answer:'A' },
+    { id:144, type:'truefalse', chapter:1, question:'当资本-帝国主义与中国的反动统治阶级结成同盟共同压迫中国人民时，阶级矛盾上升为近代中国社会的主要矛盾。', options:["正确", "错误"], answer:'A' },
+    { id:145, type:'truefalse', chapter:1, question:'正是由于中国人民前仆后继、英勇顽强的斗争，才使我们的国家和民族历尽劫难、屡遭侵略而不亡。', options:["正确", "错误"], answer:'A' },
+    { id:146, type:'truefalse', chapter:1, question:'在中国的资本主义经济中，外国资本及依附于它的官僚资本分别居于主要和支配的地位。', options:["正确", "错误"], answer:'A' },
+    { id:147, type:'truefalse', chapter:1, question:'腐败的中国半殖民地半封建的社会制度，阻碍了中国人民群众的广泛动员和抵抗，这是近代中国反侵略战争屡遭失败的最重要的原因。', options:["正确", "错误"], answer:'A' },
+    { id:148, type:'truefalse', chapter:1, question:'西方殖民主义势力来到东方，是为了帮助东方国家建立独立自主的资本主义国家。', options:["正确", "错误"], answer:'B' },
+    { id:149, type:'truefalse', chapter:1, question:'民族资产阶级对外国资本主义和本国封建主义表现出了完全的依赖、妥协。', options:["正确", "错误"], answer:'B' },
+    { id:150, type:'truefalse', chapter:1, question:'资本-帝国主义的文化渗透活动，有许多是披着宗教外衣、在传教的名义下进行的。', options:["正确", "错误"], answer:'A' },
+    { id:151, type:'single', chapter:2, question:'洋务运动期间，洋务派兴办的民用企业中，采取官督商办方式的企业基本上是（）性质的近代企业。', options:["半封建半殖民地", "封建主义", "资本主义", "买办官僚"], answer:'C' },
+    { id:152, type:'single', chapter:2, question:'甲午战争一役，洋务派经营多年的北洋海军全军覆没，标志着以“自强”“求富”为目标的洋务运动的失败。决定洋务运动必然失败的命运的原因是（）。', options:["洋务运动的目的具有颠覆性", "洋务运动对列强具有依赖性", "洋务运动具有封建性", "洋务企业的管理具有腐朽性"], answer:'C' },
+    { id:153, type:'single', chapter:2, question:'洋务运动时期，洋务派兴办了一些民用企业，这些企业除少数采取官办或官商合办的方式外，多数都采取官督商办的方式。这些官督商办的民用企业基本上是（）。', options:["封建主义性质的企业", "半封建性质的企业", "行会性质的企业", "资本主义性质的企业"], answer:'D' },
+    { id:154, type:'single', chapter:2, question:'（）不是资产阶级维新派办的报纸。', options:["《国闻报》", "《民报》", "《时务报》", "《湘报》"], answer:'B' },
+    { id:155, type:'single', chapter:2, question:'太平天国的领导者们希望通过施行（），建立“有田同耕，有饭同食，有衣同穿，有钱同使，无处不均匀，无人不饱暖”的理想社会。', options:["《救亡决论》", "《天演论》", "《天朝田亩制度》", "《资政新篇》"], answer:'C' },
+    { id:156, type:'single', chapter:2, question:'洋务运动是在19世纪60年代初第二次鸦片战争结束后，在清政府镇压太平天国起义与捻军起义的过程中兴起的。为了挽救清政府的统治危机，封建统治阶级中的部分成员仿造西方的武器装备和学习西方的科学技术，创设近代企业，兴办洋务。洋务派兴办洋务事业的指导思想是（）。', options:["“振兴中华”", "“师夷长技以制夷”", "“师夷长技以自强”", "“中体西用”"], answer:'D' },
+    { id:157, type:'single', chapter:2, question:'19世纪60年代初，为了挽救清政府的统治危机，以曾国藩、李鸿章、左宗棠、张之洞等为代表的“洋务派”，主张引进、仿造西方的武器装备和学习西方的科学技术，创设近代企业，兴办洋务。洋务派兴办洋务事业，首先是为了（）。', options:["学习西方资本主义的政治制度和思想文化", "发展“洋务派”集团的政治、经济、军事实力", "购买和制造洋枪洋炮以镇压农民起义", "发展中国早期的工业和民族资本主义"], answer:'C' },
+    { id:158, type:'single', chapter:2, question:'冯桂芬在（）一书中强调，为了应对西方的挑战，中国亟须进行改革。', options:["《救亡决论》", "《资政新篇》", "《校颁庐抗议》", "《劝学篇》"], answer:'C' },
+    { id:159, type:'single', chapter:2, question:'洋务运动的指导思想是（）。', options:["“大同世界”", "“振兴中华”", "“中学为体，西学为用”", "“全盘西化”"], answer:'C' },
+    { id:160, type:'single', chapter:2, question:'19世纪60年代至90年代，中国发生了洋务运动。以下对洋务运动表述正确的是（）。', options:["洋务运动是中国民族资产阶级登上政治舞台的第一次表演", "洋务运动客观上对中国的早期工业和民族资本主义的发展起了某些促进作用", "洋务运动的首要目的是加强海防、边防", "洋务运动的指导思想是振兴中华"], answer:'B' },
+    { id:161, type:'single', chapter:2, question:'19世纪60年代到90年代，清朝统治阶级内部的洋务派兴办近代企业，建立新式海陆军，创办新式学堂，派遣留学生。洋务派兴办洋务新政的主要目的是（）。', options:["维护封建统治", "迎合帝国主义", "发展资本主义", "对抗顽固派"], answer:'A' },
+    { id:162, type:'single', chapter:2, question:'（）不是资产阶级维新派办的学会。', options:["同盟会", "强学会", "南学会", "保国会"], answer:'A' },
+    { id:163, type:'single', chapter:2, question:'近代中国资产阶级思想与封建主义思想的第一次正面交锋是（）。', options:["改良派与革命派的论战", "革命派与洋务派的论战", "维新派与守旧派的论战", "洋务派与顽固派的论战"], answer:'C' },
+    { id:164, type:'single', chapter:2, question:'戊戌变法是中国民族资产阶级登上政治舞台的第一次表演，辛亥革命则开创了完全意义上的近代民族民主革命。两者的共同点是（）。', options:["都是自下而上的救亡运动", "都主张在中国发展资本主义", "都提出了明确的反帝纲领", "都主张改革君主专制制度"], answer:'B' },
+    { id:165, type:'single', chapter:2, question:'《天朝田亩制度》是太平天国的纲领性文件；《资政新篇》是太平天国后期颁布的社会发展方案。二者的共同点在于（）。', options:["都主张向西方学习先进的制度", "都在实践中得到贯彻", "都具有反封建的性质", "都主张在中国发展资本主义"], answer:'C' },
+    { id:166, type:'single', chapter:2, question:'冯桂芬提出，“以中国之伦常名教为原本，辅以诸国富强之术”。这个思想后来被（）进一步概括为“中体西用”。', options:["张之洞", "奕䜣", "李鸿章", "郑观应"], answer:'A' },
+    { id:167, type:'single', chapter:2, question:'“百日维新”如同昙花一现，除（）被保留下来以外，其余新政措施大都被废除。', options:["广州万木草堂", "京师大学堂", "长沙时务学堂", "《时务报》"], answer:'B' },
+    { id:168, type:'single', chapter:2, question:'19世纪60年代至90年代，中国发生了洋务运动。洋务派标榜的洋务运动目标是（）。', options:["“中学为体，西学为用”", "“自强”“求富”", "“驱除鞑虏，恢复中华，创立民国，平均地权”", "“救亡图存”"], answer:'B' },
+    { id:169, type:'single', chapter:2, question:'维新派主张用（）取代君主专制制度。', options:["人民代表大会制度", "君主立宪制", "议会共和制", "总统共和制"], answer:'B' },
+    { id:170, type:'single', chapter:2, question:'由于民族危机越来越严重，在维新派的推动和策划下，1898年6月11日，光绪皇帝颁布了“明定国是”谕旨，宣布开始变法，并在此后的103天中，接连发布了一系列推行新政的政令，史称戊戌变法，又称“百日维新”。戊戌维新是一场资产阶级性质的改良运动，这是因为变法的政令（）。', options:["采纳了维新派提出的开国会等政治主张", "触及了封建制度的根本", "一定程度上反映了资产阶级的政治和经济诉求", "带有彻底性和不妥协性"], answer:'C' },
+    { id:171, type:'single', chapter:2, question:'康有为在每次上书中，都反复向光绪皇帝强调“即无强敌之通，揭竿斩术，已可忧危”，使皇帝及其大臣们“求为长安布衣而不可得”。这表明维新派（）。', options:["认为君主立宪制无所不能", "幻想通过和平、合法的手段，实现自上而下的改良", "惧怕、仇视人民群众", "幻想西方列强能帮助自己变法维新"], answer:'C' },
+    { id:172, type:'single', chapter:2, question:'（）是中国民族资产阶级登上政治舞台的第一次表演。', options:["辛亥革命", "太平天国运动", "戊戌维新运动", "洋务运动"], answer:'C' },
+    { id:173, type:'single', chapter:2, question:'太平天国农民起义失败的根本原因是（）。', options:["农民阶级自身的局限性", "遭到中外反动势力的联合绞杀", "战略失误导致北伐失利", "领导集团的内部斗争"], answer:'A' },
+    { id:174, type:'single', chapter:2, question:'中国近代教育开始于（）。', options:["洋务运动时期", "维新运动时期", "中华人民共和国成立后", "清末“新政”时期"], answer:'A' },
+    { id:175, type:'single', chapter:2, question:'（）不是维新派大力传播的思想观念。', options:["自由平等、社会进化观念", "反封建主义的思想", "西方资产阶级的社会政治学说", "西方自然科学知识"], answer:'B' },
+    { id:176, type:'single', chapter:2, question:'（）提出的《资政新篇》，是太平天国后期颁布的社会发展方案。', options:["李秀成", "洪秀全", "杨秀清", "洪仁玕"], answer:'D' },
+    { id:177, type:'single', chapter:2, question:'1851年1月，（）率拜上帝教教众在广西省桂平县金田村发动起义，建号太平天国。', options:["李秀成", "石达开", "杨秀清", "洪秀全"], answer:'D' },
+    { id:178, type:'single', chapter:2, question:'定都天京后，太平天国颁布了《天朝田亩制度》，将农民平均主义思想进行了制度化。但《天朝田亩制度》所追求的社会理想带有空想性质，这是因为（）。', options:["拜上帝教的教义是科学的指导思想", "方案中的绝对平均、自给自足、没有商品交换等，在当时无法实施", "没有提出发展资本主义的方案", "没有从根本上否定封建地主土地所有制"], answer:'B' },
+    { id:179, type:'single', chapter:2, question:'19世纪60年代到90年代，清朝统治阶级的内部进行了洋务运动，兴办近代企业，建立新式海陆军，创办新式学堂，派遣留学生。洋务运动的首要目的是（）。', options:["实现“自强”“求富”", "镇压农民起义", "发展“洋务派”集团的政治、经济、军事实力", "巩固边防和海防"], answer:'B' },
+    { id:180, type:'single', chapter:2, question:'谭嗣同慷慨就义前喟叹“有心杀贼，无力回天”。事实上，真正的“回天之力”存在于（）。', options:["亿万民众之中", "对中国友好的少数西方人", "封建统治阶级中有改革倾向的人", "民族资产阶级本身"], answer:'A' },
+    { id:181, type:'single', chapter:2, question:'（）不是洋务派创办的新式学堂类型。', options:["文法学堂", "翻译学堂", "军事学堂", "工艺学堂"], answer:'A' },
+    { id:182, type:'single', chapter:2, question:'《天朝田亩制度》是最能体现太平天国社会理想和这次农民起义特色的纲领性文件。《资政新篇》是太平天国后期颁布的社会发展方案。两者的相同点在于（）。', options:["主张向西方学习先进的制度", "具有付诸于现实的实践性", "主张在中国发展资本主义", "具有反封建的进步性"], answer:'D' },
+    { id:183, type:'single', chapter:2, question:'中国近代历史上第一个比较系统的发展资本主义的方案是（）。', options:["《海国图志》", "《天朝田亩制度》", "《中华民国临时约法》", "《资政新篇》"], answer:'D' },
+    { id:184, type:'single', chapter:2, question:'甲午战争一役，洋务派经营多年的北洋海军全军覆没，标志着洋务运动的失败。决定洋务运动必然失败命运的原因是（）。', options:["洋务运动的目标是“自强”“求富”", "企图通过吸取西方近代生产技术来维护和巩固中国的封建统治", "洋务运动对列强具有依赖性", "洋务派通过所掌握的国家权力集中力量优先发展军事工业"], answer:'B' },
+    { id:185, type:'single', chapter:2, question:'维新派的变法维新活动引起封建守旧派和反对改变封建政治制度的洋务派的反对，守旧派利用自己的地位和权力，对维新思想发动攻击。维新派与守旧派的这场论战，实质上是（）。', options:["资产阶级思想与封建主义思想在中国的第一次正面交锋", "为了在中国传播西方资产阶级社会政治学说", "民族资产阶级与官僚资产阶级在中国的第一次交锋", "为了挣脱外国资本主义和国内封建势力的压迫和束缚"], answer:'A' },
+    { id:186, type:'single', chapter:2, question:'太平天国的领导者们希望通过施行平均分配土地的方案，建立“有田同耕，有饭同食，有衣同穿，有钱同使，无处不均匀，无人不饱暖”的理想社会。最能体现太平天国社会理想和这次农民起义特色的纲领性文件是（）。', options:["《资政新篇》", "《校邠庐抗议》", "《天朝田亩制度》", "《盛世危言》"], answer:'C' },
+    { id:187, type:'single', chapter:2, question:'戊戌维新运动虽然失败了，但是它在中国近代史上仍然有着重大的历史意义。这是因为（）。', options:["维新运动彻底打破了顽固的封建主义思想", "维新派的政治实践和思想理论推动了中华民族的觉醒", "维新运动有效发动了人民群众", "维新变法建立起了资本主义的君主立宪制度"], answer:'B' },
+    { id:188, type:'single', chapter:2, question:'以下由洋务派兴办的近代企业中，不是由李鸿章筹办或控制的民用企业是（）。', options:["天津电报局", "开平矿务局", "轮船招商局", "天津机器局"], answer:'D' },
+    { id:189, type:'single', chapter:2, question:'洋务运动兴办洋务事业的指导思想概括为一句话就是“中学为体，西学为用”。这里的“体”指的是（）。', options:["“自强”“求富”的改革目标", "君主立宪的资产阶级政治制度", "外国先进的军事和科学技术", "中国封建伦理纲常的统治秩序"], answer:'D' },
+    { id:190, type:'single', chapter:2, question:'下列太平天国的诸活动中，最能与当时世界历史潮流同步的是（）。', options:["洪仁玕《资政新篇》提出的主张", "颁布《天朝田亩制度》", "规定农、副业产品的生产与分配由农村政权的基层组织实行管理", "建立农民政权"], answer:'A' },
+    { id:191, type:'single', chapter:2, question:'（）是中国旧式农民战争的最高峰。', options:["太平天国起义", "义和团运动", "捻军起义", "白莲教起义"], answer:'A' },
+    { id:192, type:'single', chapter:2, question:'在维新派与守旧派之间的激烈论战中，守旧派认为“民权之说无一益而有百害”，“民权之说一倡，愚民必喜，乱民必作，纪纲不行，大乱四起。”维新派则运用西方资产阶级政治学说，对封建君主专制制度作了批判。谭嗣同指出：“君末也；民本也。”严复甚至认为，国家是“民之公产”，王侯将相不过是“通国之公仆隶”，而专制帝王则是“窃国者耳”。这说明维新派主张（）。', options:["推翻帝制，实行共和", "兴民权、设议院，实行君主立宪", "进行社会革命", "只有进行资产阶级民主革命，才是中国的唯一出路"], answer:'B' },
+    { id:193, type:'single', chapter:2, question:'由于西方资本主义的入侵，中国的农业和家庭手工业相结合的自然经济逐渐解体，农民受到残酷的压迫和剥削，迫使广大农民群众走上反抗斗争的道路。近代中国旧式农民战争的最高峰是（）。', options:["义和团运动", "辛亥革命", "太平天国运动", "三元里人民抗英斗争"], answer:'C' },
+    { id:194, type:'single', chapter:2, question:'湖北枪炮厂是由洋务派官员（）创办的。', options:["曾国藩", "李鸿章", "左宗棠", "张之洞"], answer:'D' },
+    { id:195, type:'single', chapter:2, question:'中日甲午战争的惨败，造成了新的民族危机，激发了新的民族觉醒。以康有为、梁启超、谭嗣同、严复等为主要代表人物的资产阶级维新派，采取了一系列行动宣传维新主张。当时，封建守旧派反对维新，对维新思想发动攻击。于是维新派与守旧派之间展开了一场激烈论战。维新派与守旧派的论战，实质上是（）。', options:["为了建立一个领导资产阶级革命的全国性政党", "资产阶级思想与封建主义思想在中国的第一次正面交锋", "为了划清革命与改良的界限", "以论战为契机，准备用武装起义推翻清王朝统治"], answer:'B' },
+    { id:196, type:'single', chapter:2, question:'洋务派兴办的民用企业多数采取（）的方式。', options:["独立商办", "官督商办", "完全官办", "外资主导"], answer:'B' },
+    { id:197, type:'single', chapter:2, question:'经过密谋策划，守旧势力于1898年9月21日发动政变，（）以“训政”的名义，重新独揽大权，将光绪皇帝软禁于中南海瀛台，同时下令搜捕维新人士。', options:["慈禧太后", "善耆", "奕劻", "载沣"], answer:'A' },
+    { id:198, type:'single', chapter:2, question:'太平天国定都天京后，进行了一系列制度建设，并颁布了相关文件。其中，《天朝田亩制度》是（）。', options:["在实际上付诸实际的社会改革方案", "统筹全局的社会发展方案", "以解决土地问题为中心的比较完整的社会改革方案", "一个比较系统的发展资本主义的方案"], answer:'C' },
+    { id:199, type:'single', chapter:2, question:'（）是中国近代历史上第一个比较系统的发展资本主义的方案，反映了太平天国某些领导人在后期试图通过向外国学习来寻求出路的一种努力。', options:["《资政新篇》", "《天朝田亩制度》", "《天演论》", "《救亡决论》"], answer:'A' },
+    { id:200, type:'single', chapter:2, question:'最先对洋务派兴办洋务事业的指导思想作出比较完整表述的是（）。', options:["洪仁玕", "冯桂芬", "林则徐", "康有为"], answer:'B' },
+    { id:201, type:'single', chapter:2, question:'洋务派所标榜的洋务运动的目标是（）。', options:["“振兴中华”", "“改科举，兴西学”", "“自强”“求富”", "“中学为体，西学为用”"], answer:'C' },
+    { id:202, type:'single', chapter:2, question:'农民是外国侵略者和本国封建统治者的主要的压迫对象和反抗力量。太平天国农民战争是中国旧式农民战争的最高峰，但是最终失败了，其根本原因在于（）。', options:["无法长期保持领导集团的团结", "农民阶级自身的阶级局限性", "不敢否定封建主义", "经济技术的落后"], answer:'B' },
+    { id:203, type:'single', chapter:2, question:'洋务派从19世纪70到90年代建立的四支水师中，（）是海军主力。', options:["南洋水师", "广东水师", "北洋水师", "福建水师"], answer:'C' },
+    { id:204, type:'single', chapter:2, question:'在太平军取得重大胜利的同时，太平天国内部潜在的矛盾和弱点也日益明显地显露出来。1856年（），成为太平天国由盛转衰的分水岭。', options:["天京事变", "洪秀全病故", "北伐失利", "《资政新篇》的未付诸实施"], answer:'A' },
+    { id:205, type:'single', chapter:2, question:'洋务派兴办的军用工业不包括（）。', options:["江南制造总局", "福州船政局", "金陵机器局", "开平矿务局"], answer:'D' },
+    { id:206, type:'single', chapter:2, question:'《海国图志》是一部介绍西方国家的综合性图书。《资政新篇》是太平天国后期颁布的社会发展方案。两者之间相似的主张是（）。', options:["主张进行政治、经济、文化制度的改革", "主张在中国发展资本主义", "主张向西方学习", "主张进行资产阶级思想启蒙运动"], answer:'C' },
+    { id:207, type:'single', chapter:2, question:'（）在1895年曾联合在京参加会试的1300多名举人共同发起“公车上书”。', options:["严复", "杨深秀", "康有为", "沈葆桢"], answer:'C' },
+    { id:208, type:'single', chapter:2, question:'《天朝田亩制度》是一个以解决（）问题为中心的比较完整的社会改革方案。', options:["商品流通", "土地", "思想风气", "军事"], answer:'B' },
+    { id:209, type:'single', chapter:2, question:'以下不属于维新派在戊戌变法中采取的改革措施的是（）。', options:["创设京师大学堂", "改练新式陆军", "改革行政机构", "废除科举"], answer:'D' },
+    { id:210, type:'single', chapter:2, question:'“百日维新”如同昙花一现，只经历了103天就夭折了。除京师大学堂被保留下来以外，其余戊戌新政措施大都被废除，维新派人士和参与或同情变法的官员，或被囚禁，或被革职，或遭放逐。戊戌维新运动宣告失败。戊戌维新运动的失败表明（）。', options:["只有社会主义的道路才能救中国", "走自上而下的改良道路是行不通的", "资本主义的建国方案是行不通的", "资产阶级革命派具有软弱性和妥协性"], answer:'B' },
+    { id:211, type:'single', chapter:2, question:'中国于（）出现了一个民族资本设厂的高潮，中国民族资本主义得到初步发展。', options:["1860年-1870年", "1895年-1898年", "1908年-1911年", "1840年-1842年"], answer:'B' },
+    { id:212, type:'single', chapter:2, question:'北洋舰队是清政府的海军主力，由（）管辖，拥有舰艇20多艘。经甲午一战，北洋舰队全军覆没。', options:["李鸿章", "沈葆桢", "左宗棠", "关天培"], answer:'A' },
+    { id:213, type:'single', chapter:2, question:'（）严重地削弱了太平天国的领导和军事力量，成为太平天国由盛转衰的分水岭。', options:["定都天京", "陈玉成战死", "天京事变", "北伐失利"], answer:'C' },
+    { id:214, type:'single', chapter:2, question:'1898年6月11日，光绪皇帝宣布开始变法，并在此后的103天中，接连发布了一系列推行新政的政令，史称（）。', options:["“预备仿行宪政”", "戊戌变法", "“新政”", "洋务运动"], answer:'B' },
+    { id:215, type:'single', chapter:2, question:'洋务派兴办洋务事业的根本目的是（）。', options:["镇压农民起义", "“自强”“求富”", "挽救清政府的统治危机", "学习西方科学技术"], answer:'C' },
+    { id:216, type:'single', chapter:2, question:'（）不是维新派本身存在的局限性。', options:["惧怕人民群众", "坚决排斥西方文化", "不敢否定封建主义", "对帝国主义抱有幻想"], answer:'B' },
+    { id:217, type:'single', chapter:2, question:'戊戌维新运动是一次爱国救亡运动，也是一次资产阶级性质的政治改良运动。维新派尽管不敢从根本上否定封建主义，但突破了洋务派“中体西用”思想的局限，主张（）。', options:["用总统共和制取代君主立宪制", "用民主共和制度取代封建专制制度", "用君主立宪制取代君主专制制度", "用议会共和制取代君主立宪制"], answer:'C' },
+    { id:218, type:'single', chapter:2, question:'（）不适合用以描述维新变法中的光绪皇帝。', options:["想要有所作为", "老谋深算", "富有爱国心", "并无实权"], answer:'B' },
+    { id:219, type:'single', chapter:2, question:'谭嗣同指出，“君末也，民本也”；严复认为，国家是“民之公产”。这表明维新派（）。', options:["主张全面学习西方政治制度", "主张摒弃仁义礼智信", "批判封建君主专制制度", "主张废除科举八股"], answer:'C' },
+    { id:220, type:'single', chapter:2, question:'1843年，（）撷取原始基督教教义中反映下层民众要求的平等思想和某些宗教仪式，加以改造，创立了拜上帝教。', options:["李秀成", "洪秀全", "杨秀清", "韦昌辉"], answer:'B' },
+    { id:221, type:'single', chapter:2, question:'（）标志着以“自强”“求富”为目标的洋务运动的失败。', options:["《辛丑条约》签订", "林则徐被贬新疆伊犁", "英法军队攻占北京", "北洋海军全军覆没"], answer:'D' },
+    { id:222, type:'single', chapter:2, question:'19世纪末，中国民族资本主义有了初步发展，新兴的民族资产阶级迫切要求挣脱外国资本主义和国内封建势力的压迫和束缚。其最终目的是（）。', options:["为发展资本主义开辟道路", "推翻清朝政府的统治", "获得民族独立和解放", "为受压迫的群众谋取更多利益"], answer:'A' },
+    { id:223, type:'single', chapter:2, question:'以下（）不是“洋务派”官员。', options:["张之洞", "崇厚", "奕䜣", "倭仁"], answer:'D' },
+    { id:224, type:'multiple', chapter:2, question:'康有为写了（）宣传维新变法主张。', options:["《仁学》", "《变法通议》", "《新学伪经考》", "《孔子改制考》"], answer:["C", "D"] },
+    { id:225, type:'multiple', chapter:2, question:'1898年的“百日维新”如同昙花一现，只经历了103天就夭折了。戊戌维新运动虽然失败了，但它在中国近代史上仍然有着重大的历史意义。戊戌维新运动是（）。', options:["一场社会革命运动", "一场爱国救亡运动", "一场政治改良运动", "一场思想启蒙运动"], answer:["B", "C", "D"] },
+    { id:226, type:'multiple', chapter:2, question:'戊戌维新运动的失败，主要是由于维新派自身的局限性以及以慈禧太后为首的强大的守旧势力的反对。维新派本身的局限性表现在（）。', options:["对帝国主义抱有幻想", "没有批判封建纲常伦理", "惧怕人民群众", "不敢否定封建主义"], answer:["A", "C", "D"] },
+    { id:227, type:'multiple', chapter:2, question:'洋务派兴办洋务事业的目的有（）。', options:["发展中国的资本主义经济", "购买和制造洋枪洋炮以镇压农民起义", "发展本集团的政治、经济、军事实力", "借此加强海防、边防"], answer:["B", "C", "D"] },
+    { id:228, type:'multiple', chapter:2, question:'19世纪70年代以后，王韬、薛福成、马建忠、郑观应等人不仅主张学习西方的科学技术，同时也要求吸纳西方的政治、经济学说。其共同特点就是具有（）。', options:["一定程度反对封建专制的民主思想", "比较强烈的反对外国侵略的爱国思想", "追求中国独立富强的爱国思想", "追求实行民主共和的进步思想"], answer:["A", "B", "C"] },
+    { id:229, type:'multiple', chapter:2, question:'为了购买和制造洋枪洋炮以镇压农民起义，同时借此加强海防、边防，并乘机发展本集团的政治、经济、军事实力，洋务派开始兴办洋务事业。兴办的洋务事业主要包括（）。', options:["创办新式学堂，派遣留学生", "建立新式海陆军", "取消科举", "兴办近代企业"], answer:["A", "B", "D"] },
+    { id:230, type:'multiple', chapter:2, question:'《天朝田亩制度》的主张（）。', options:["肯定了封建社会的基础即封建土地所有制", "是对以往农民战争中“均贫富”“等贵贱”和“均平”“均田”思想的发展和超越", "体现了广大农民要求平均分配土地的强烈愿望", "没有超出农民小生产者的狭隘眼界"], answer:["B", "C", "D"] },
+    { id:231, type:'multiple', chapter:2, question:'“戊戌变法”变法的内容有（）。', options:["提倡西法垦殖，建立新式农场", "创设京师大学堂", "裁汰冗员，澄清吏治", "改练新式陆军"], answer:["A", "B", "C", "D"] },
+    { id:232, type:'multiple', chapter:2, question:'19世纪60-90年代，洋务派举办的洋务事业归纳起来主要有（）。', options:["建立新式海陆军", "创办新式学堂，派遣留学生", "兴办近代企业", "倡导救亡和变法"], answer:["A", "B", "C"] },
+    { id:233, type:'multiple', chapter:2, question:'康有为向光绪皇帝进呈了（），以介绍外国变法的经验教训。', options:["《日本变政考》", "《波兰分灭记》", "《资政新篇》", "《俄彼得变政记》"], answer:["A", "B", "D"] },
+    { id:234, type:'multiple', chapter:2, question:'以下（）是由洋务派创办的新式学堂。', options:["船政学堂", "京师同文馆", "京师大学堂", "时务学堂"], answer:["A", "B"] },
+    { id:235, type:'multiple', chapter:2, question:'下列关于戊戌维新运动中维新派与守旧派论战的表述中，正确的有（）。', options:["论战所涉及的领域十分广泛，进一步开阔了新型知识分子眼界，解放了人们长期受到束缚的思想", "论战的实质是资产阶级思想与封建主义思想在中国的第一次正面交锋", "通过论战，划清了革命与改良的界限，维新变法政治运动的帷幕随之拉开", "论战主要围绕要不要变法，要不要兴民权、设议院，实行君主立宪，要不要废八股、改科举和兴西学等问题展开"], answer:["A", "B", "D"] },
+    { id:236, type:'multiple', chapter:2, question:'在半殖民地半封建的中国，太平天国农民起义及其失败表明（）。', options:["单纯的农民战争对反帝反封建斗争是没有意义的", "农民自身不能担负起领导反帝反封建斗争取得胜利的重任", "单纯的农民战争不可能完成争取民族独立和人民解放的历史任务", "农民具有伟大的革命潜力"], answer:["B", "C", "D"] },
+    { id:237, type:'multiple', chapter:2, question:'19世纪90年代末中国出现戊戌维新运动不是偶然的，它的发生有着深刻的历史背景，主要是（）。', options:["甲午战争的惨败造成了新的民族危机，激发了新的民族觉醒", "中国民族资本主义已经成为中国经济的主要形式", "新兴的民族资产阶级迫切要求为在中国发展资本主义开辟道路", "资产阶级改良思想在中国迅速传播"], answer:["A", "C", "D"] },
+    { id:238, type:'multiple', chapter:2, question:'《资政新篇》是太平天国后期颁布的社会发展方案。对《资政新篇》描述准确的有（）。', options:["提出了一个以解决土地问题为中心的比较完整的社会改革方案", "反映了太平天国某些领导人在后期试图通过向外国学习来寻求出路的一种努力", "体现了太平天国起义具有不同于以往农民战争的新的历史特点", "是中国近代历史上第一个比较系统的发展资本主义的方案"], answer:["B", "C", "D"] },
+    { id:239, type:'multiple', chapter:2, question:'戊戌维新运动是一次爱国救亡运动，维新派在民族危亡的关键时刻（）。', options:["要求通过变法，发展资本主义，使中国走上富强的道路", "成功地建立起存在百日的君主立宪制度", "其政治实践和思想理论，贯穿着强烈的爱国主义精神，推动了中华民族的觉醒", "高举救亡图存的旗帜"], answer:["A", "C", "D"] },
+    { id:240, type:'multiple', chapter:2, question:'（）等残酷的压迫和剥削迫使农民群众走上反抗斗争的道路。', options:["封建地主的压迫、剥削", "白银外流导致银贵钱贱", "清政府加重赋税的征收科派", "各级官吏浮收勒扣、横征暴敛"], answer:["A", "B", "C", "D"] },
+    { id:241, type:'multiple', chapter:2, question:'戊戌维新运动的失败，主要是由于（）。', options:["帝国主义列强的干涉", "人民群众的反抗", "维新派自身的局限", "强大的守旧势力的反对"], answer:["C", "D"] },
+    { id:242, type:'multiple', chapter:2, question:'以下关于太平天国农民起义的历史意义，正确的有（）。', options:["太平天国起义沉重打击了封建统治阶级，强烈撼动了清政府的统治根基", "太平天国起义在一定程度上削弱了封建统治的精神支柱", "太平天国起义作为亚洲民族解放运动之一，冲击了西方殖民主义者在亚洲的统治", "太平天国起义有力地打击了外国侵略势力"], answer:["A", "B", "C", "D"] },
+    { id:243, type:'multiple', chapter:2, question:'（）、林旭、杨锐、杨深秀、康广仁，六位维新人士同遭杀害，史称“戊戌六君子”。', options:["梁启超", "康有为", "谭嗣同", "刘光第"], answer:["C", "D"] },
+    { id:244, type:'multiple', chapter:2, question:'1898年的戊戌维新运动如同昙花一现，只经历百日就失败了。谭嗣同在慷慨就义前说“有心杀贼，无力回天”。维新派“无力回天”的原因包括（）。', options:["幻想资本帝国主义列强帮助自己变法维新", "遭到慈禧太后为首的强大守旧势力的反对", "把改革寄托在一个没有实权的皇帝身上", "提倡学习西学而彻底否定中国传统文化"], answer:["A", "B", "C"] },
+    { id:245, type:'multiple', chapter:2, question:'维新派创立的比较重要的学堂有（）。', options:["京师同文馆", "长沙时务学堂", "马尾船政学堂", "广州万木草堂"], answer:["B", "D"] },
+    { id:246, type:'multiple', chapter:2, question:'1898年的“百日维新”如同昙花一现，只经历了103天就夭折了。但是，戊戌维新运动是一场思想启蒙运动。维新派批判封建君权和封建纲常伦理，从而把顽固的封建主义思想壁垒打开了一个缺口，与守旧派之间展开了一场激烈论战。本次论战主要围绕（）。', options:["要不要变法", "要不要废八股、改科举和兴西学", "要不要推翻帝制，实行共和", "要不要兴民权、设议院，实行君主立宪"], answer:["A", "B", "D"] },
+    { id:247, type:'multiple', chapter:2, question:'戊戌变法失败，究其原因，在于资产阶级维新派采取改良的方法，寄希望于没有实权的皇帝，寄希望于袁世凯和外国侵略者，而脱离人民群众。戊戌变法之所以是资产阶级性质的，是因为（）。', options:["要求促进资本主义工商业的发展", "变法期间颁布的各项政令大多是接受了资产阶级维新派的建议而制定的", "要求使资产阶级享受一定程度的政治权利", "实现了君主立宪制以取代君主专制制度"], answer:["A", "B", "C"] },
+    { id:248, type:'multiple', chapter:2, question:'资产阶级维新派通过（）来宣传维新主张。', options:["介绍外国变法的经验教训", "办学会、设学堂、办报纸", "著书立说", "向皇帝上书"], answer:["A", "B", "C", "D"] },
+    { id:249, type:'multiple', chapter:2, question:'洋务运动失败的原因主要是（）。', options:["洋务运动具有封建性", "洋务企业的管理具有腐朽性", "洋务运动对列强具有依赖性", "洋务运动的指导思想具有激进性"], answer:["A", "B", "C"] },
+    { id:250, type:'multiple', chapter:2, question:'戊戌维新运动的失败，主要是由于维新派自身的局限和以慈禧太后为首的强大的守旧势力的反对。具体说来，主要有（）。', options:["维新派触及了封建主义的经济基础——封建土地所有制，导致守旧派强烈反扑", "民族资产阶级力量弱小，又没有发动群众", "维新派没有突破“中体西用”思想的局限，不敢触动君主专制制度", "维新派虽然大声疾呼救亡图存，却又幻想西方列强能帮助自己变法维新"], answer:["B", "D"] },
+    { id:251, type:'multiple', chapter:2, question:'资产阶级维新派的主要代表人物有（）。', options:["梁启超", "康有为", "严复", "谭嗣同"], answer:["A", "B", "C", "D"] },
+    { id:252, type:'multiple', chapter:2, question:'康有为等维新派本身的局限性主要表现在（）。', options:["反对兴民权、设议院", "惧怕人民群众", "对帝国主义抱有幻想", "不敢否定封建主义"], answer:["B", "C", "D"] },
+    { id:253, type:'multiple', chapter:2, question:'戊戌维新运动失败的原因有（）。', options:["维新派寄希望于没有实权的光绪皇帝", "维新派没有形成严密的组织", "维新派没有发动群众", "维新派不掌握实权和军队"], answer:["A", "B", "C", "D"] },
+    { id:254, type:'multiple', chapter:2, question:'戊戌维新运动在中国近代史上仍然有着重大的历史意义，因为（）。', options:["戊戌维新运动是一场思想启蒙运动", "戊戌维新运动是一场资产阶级性质的政治改良运动", "维新派提出了许多革除社会陋习的主张", "戊戌维新运动是一次爱国救亡运动"], answer:["A", "B", "C", "D"] },
+    { id:255, type:'multiple', chapter:2, question:'19世纪90年代，维新派与守旧派开展了一场实质上是资产阶级思想与封建主义思想在中国的第一次正面交锋的论战。这场论战围绕的主要问题是（）。', options:["要不要废八股、改科举和兴西学", "要不要实行君主立宪", "要不要变法", "要不要实行民主共和"], answer:["A", "B", "C"] },
+    { id:256, type:'multiple', chapter:2, question:'戊戌维新运动作为中国民族资产阶级登上政治舞台的第一次表演，虽然失败了，但它在中国近代史上仍然有着重大的历史意义，主要是（）。', options:["戊戌维新运动是一场思想启蒙运动", "戊戌维新运动是一次爱国救亡运动", "戊戌维新运动是一场广泛的群众运动", "戊戌维新运动是一场资产阶级性质的政治改良运动"], answer:["A", "B", "D"] },
+    { id:257, type:'multiple', chapter:2, question:'关于洋务运动的表述正确的有（）。', options:["目标是“自强”“求富”", "指导思想是“中学为体，西学为用”", "具有封建性、对外依赖性", "在1840年鸦片战争时兴起"], answer:["A", "B", "C"] },
+    { id:258, type:'multiple', chapter:2, question:'19世纪60、70年代，为了挽救清政府的统治危机，封建统治阶级中的部分成员主张（）。', options:["改革政治制度，建立内阁", "学习西方的科学技术", "引进、仿造西方的武器装备", "创设近代企业"], answer:["B", "C", "D"] },
+    { id:259, type:'multiple', chapter:2, question:'太平天国后期，为重整纲纪，挽救危局，洪秀全提拔了（）等一批具有军事才干的青年将领。', options:["陈玉成", "杨秀清", "李秀成", "石达开"], answer:["A", "C"] },
+    { id:260, type:'multiple', chapter:2, question:'从19世纪60到90年代，洋务派举办的洋务事业主要包括（）。', options:["创办新式学堂", "派遣留学生", "兴办近代企业", "建立新式海陆军"], answer:["A", "B", "C", "D"] },
+    { id:261, type:'truefalse', chapter:2, question:'洋务派派遣赴美幼童和官费赴欧留学生，是为了培养通晓洋务的人才。', options:["正确", "错误"], answer:'A' },
+    { id:262, type:'truefalse', chapter:2, question:'拜上帝教教义正确地指导了斗争，给农民战争带来了积极的促进作用。', options:["正确", "错误"], answer:'B' },
+    { id:263, type:'truefalse', chapter:2, question:'在洋务运动中，官督商办的民用企业基本上是资本主义性质的近代企业。', options:["正确", "错误"], answer:'A' },
+    { id:264, type:'truefalse', chapter:2, question:'洋务运动历时30多年，办起了一批企业，建立了强大的海军，使中国富强了起来。', options:["正确", "错误"], answer:'B' },
+    { id:265, type:'truefalse', chapter:2, question:'洋务运动时期，传统的“重本抑末”等观念受到冲击，工商业者的地位上升。', options:["正确", "错误"], answer:'A' },
+    { id:266, type:'truefalse', chapter:2, question:'为挽救民族危亡，农民阶级、地主阶级洋务派和资产阶级维新派先后提出和尝试了各自的主张和方案，对国家出路进行了成功的探索。', options:["正确", "错误"], answer:'B' },
+    { id:267, type:'truefalse', chapter:2, question:'维新派与守旧派的论战，是资产阶级思想与封建主义思想在中国的第一次正面交锋。', options:["正确", "错误"], answer:'A' },
+    { id:268, type:'truefalse', chapter:2, question:'戊戌维新是一场资产阶级性质的改良运动。', options:["正确", "错误"], answer:'A' },
+    { id:269, type:'truefalse', chapter:2, question:'光绪皇帝所颁布的新政命令，大多付诸实施，促进了资本主义工商业的发展。', options:["正确", "错误"], answer:'B' },
+    { id:270, type:'truefalse', chapter:2, question:'太平天国的领袖们通过借助西方资本主义侵略者的力量，反抗清朝的统治。', options:["正确", "错误"], answer:'B' },
+    { id:271, type:'truefalse', chapter:2, question:'《资政新篇》是最能体现太平天国社会理想和这次农民起义特色的纲领性文件。', options:["正确", "错误"], answer:'B' },
+    { id:272, type:'truefalse', chapter:2, question:'《天朝田亩制度》的主张，肯定了封建社会的基础即封建土地所有制。', options:["正确", "错误"], answer:'B' },
+    { id:273, type:'truefalse', chapter:2, question:'对洋务派兴办洋务事业的指导思想最先作出比较完整表述的是张之洞。', options:["正确", "错误"], answer:'B' },
+    { id:274, type:'truefalse', chapter:2, question:'太平军占领南京，定为首都，改名天京，宣告了太平天国农民政权的建立。', options:["正确", "错误"], answer:'A' },
+    { id:275, type:'truefalse', chapter:2, question:'《资政新篇》是一个具有资本主义色彩的方案，在中国近代“向西方学习”、追求近代化的进程中，有比较重要的意义。', options:["正确", "错误"], answer:'A' },
+    { id:276, type:'truefalse', chapter:2, question:'洋务派兴办洋务新政，主要是为了使中国朝着独立的资本主义方向发展。', options:["正确", "错误"], answer:'B' },
+    { id:277, type:'truefalse', chapter:2, question:'在光绪皇帝发布的新政诏令中，采纳了维新派提出的开国会、定宪法等政治主张，使资产阶级享受了一定程度的政治权利。', options:["正确", "错误"], answer:'B' },
+    { id:278, type:'truefalse', chapter:2, question:'太平军所进行的战争，是一次反对清政府腐朽统治和地主阶级压迫、剥削的正义战争。', options:["正确", "错误"], answer:'A' },
+    { id:279, type:'truefalse', chapter:2, question:'《天朝田亩制度》中的平分土地方案，仅在太平军占领的核心地区实行。', options:["正确", "错误"], answer:'B' },
+    { id:280, type:'truefalse', chapter:2, question:'《天朝田亩制度》所描绘的理想天国是一个没有商品交换的和绝对平均的社会。', options:["正确", "错误"], answer:'A' },
+    { id:281, type:'truefalse', chapter:2, question:'维新派认为只有君主立宪制度才是当时中国理想的政治方案。', options:["正确", "错误"], answer:'A' },
+    { id:282, type:'truefalse', chapter:2, question:'维新派办学堂、办报纸、办学会，目的是制造维新舆论，培养变法骨干，组织革新力量。', options:["正确", "错误"], answer:'A' },
+    { id:283, type:'single', chapter:3, question:'中国民主革命的伟大先行者（）发动和领导了辛亥革命，推翻了清王朝统治，结束了统治中国几千年的君主专制制度，以巨大的震撼力和影响力推动了中国社会变革。', options:["秋瑾", "孙中山", "邹容", "陈天华"], answer:'B' },
+    { id:284, type:'single', chapter:3, question:'1904年，（）发表《中国问题的真解决》一文，指出只有推翻清政府的统治，才能真正解决中国问题。', options:["章炳麟", "蔡元培", "陈其美", "孙中山"], answer:'D' },
+    { id:285, type:'single', chapter:3, question:'孙中山领导的同盟会不仅提出了革命纲领，而且进行了实际的革命活动，先后发动了多次武装起义。其中影响最大的是（）。', options:["萍浏醴起义", "广州起义", "镇南关起义", "黄冈起义"], answer:'B' },
+    { id:286, type:'single', chapter:3, question:'皖系军阀头子段祺瑞掌握北洋政府后，变本加厉地推行独裁卖国的反动统治，拒绝恢复《中华民国临时约法》和国会。在这种局面下，孙中山举起了“护法”的旗帜。但“护法”的口号在群众中缺少号召力，最终失败了。护法运动的失败，标志着（）。', options:["中国资产阶级民主革命进入一个新的阶段", "中国人民和中华民族自鸦片战争以来的第一次全面觉醒", "中国完全沦为半殖民地半封建性质的社会", "中国民族资产阶级领导的旧民主主义革命的失败"], answer:'D' },
+    { id:287, type:'single', chapter:3, question:'邹容所撰写的（），以“革命军中马前卒”的名义，热情讴歌革命，号召人民推翻清朝统治，建立“中华共和国”。', options:["《救亡决论》", "《警世钟》", "《革命军》", "《猛回头》"], answer:'C' },
+    { id:288, type:'single', chapter:3, question:'（）是近代中国第一个领导资产阶级革命的全国性政党。', options:["光复会", "华兴会", "同盟会", "科学补习所"], answer:'C' },
+    { id:289, type:'single', chapter:3, question:'1905年11月，在同盟会机关报《民报》发刊词中，孙中山将同盟会的纲领概括为三大主义，即民族主义、民权主义、民生主义，后被称为三民主义。其中民生主义指的是“平均地权”，所采用的方法是（）。', options:["废除封建土地所有制，但保留资产阶级的土地", "将土地所有权分给农民", "核定全国土地，按照“耕者有其田”的原则平分给农民", "征收地价税和土地增价归公"], answer:'D' },
+    { id:290, type:'single', chapter:3, question:'清政府进行“新政”的根本目的是（）。', options:["延续反动统治", "发展资本主义工商业", "宣扬民主共和的思想观念", "扩大资产阶级的政治权益"], answer:'A' },
+    { id:291, type:'single', chapter:3, question:'1905年11月，在同盟会机关报《民报》发刊词中，孙中山将同盟会的纲领概括为民族主义、民权主义、民生主义，后被称为三民主义。其中，民生主义指的是“平均地权”，其所采用的方法是（）。', options:["废除封建土地所有制，但保留资产阶级的土地", "征收地价税和土地增价归公", "按照“耕者有其田”的原则平分给农民", "将土地所有权分给农民"], answer:'B' },
+    { id:292, type:'single', chapter:3, question:'1905年8月20日，孙中山和黄兴、宋教仁等人在日本东京，成立了近代中国第一个领导资产阶级革命的全国性政党（）。', options:["同盟会", "保国会", "光复会", "兴中会"], answer:'A' },
+    { id:293, type:'single', chapter:3, question:'（）后，一系列有利于工商业发展的政策和措施的颁布，推动了民族资本主义经济的发展，使随后的几年成了资本主义发展的“黄金时代”。', options:["袁世凯任大总统后", "南京临时政府成立", "清朝进行“新政”", "光绪皇帝颁布“明定国是”"], answer:'B' },
+    { id:294, type:'single', chapter:3, question:'中国历史上第一部具有资产阶级共和国宪法性质的法典是（）。', options:["《中华民国约法》", "《训政纲领》", "《中华民国临时约法》", "《钦定宪法大纲》"], answer:'C' },
+    { id:295, type:'single', chapter:3, question:'孙中山将同盟会的纲领概括为三大主义，即民族主义、民权主义、民生主义，被称为三民主义，其中民生主义在当时是指（）。', options:["制定中华民国宪法", "建立中华民族“独立的国家”", "平均地权", "建立民国"], answer:'C' },
+    { id:296, type:'single', chapter:3, question:'（）开创了完全意义上的近代民族民主革命。', options:["大革命", "“二次革命”", "五四运动", "辛亥革命"], answer:'D' },
+    { id:297, type:'single', chapter:3, question:'孙中山曾尝试采取和平手段推进中国的变革与进步，但在见识到清政府的腐败后，决心以革命的方式推翻清朝统治。1894年11月，孙中山到檀香山组建了第一个革命团体（），立誓“驱除鞑虏，恢复中国，创立合众政府”。', options:["兴中会", "华兴会", "中国同盟会", "光复会"], answer:'A' },
+    { id:298, type:'single', chapter:3, question:'毛泽东说过，“民国元年的《中华民国临时约法》，在那个时期是一个比较好的东西；当然，是不完全的、有缺点的”。这里之所以说《中华民国临时约法》“在那个时期是一个比较好的东西”，是因为它（）。', options:["明确拒绝承认清政府与列强所订的一切不平等条约", "是中国近代历史上第一个比较系统的发展资本主义的方案", "带有革命性、民主性", "以根本大法的形式否定了封建土地所有制"], answer:'C' },
+    { id:299, type:'single', chapter:3, question:'（）写了《警世钟》《猛回头》两本小册子，号召人民奋起革命，推翻清政府这个“洋人的朝廷”。', options:["邹容", "陈天华", "章炳麟", "孙中山"], answer:'B' },
+    { id:300, type:'single', chapter:3, question:'1913年3月，（）指使心腹收买刺客暗杀了宋教仁。', options:["张作霖", "袁世凯", "唐绍仪", "段祺瑞"], answer:'B' },
+    { id:301, type:'single', chapter:3, question:'孙中山指出，辛亥革命之所以失败，“非袁氏兵力之强，实同党人心之涣”。从主观方面讲，辛亥革命之所以失败，在于它的领导者资产阶级革命派本身存在着许多弱点和错误。资产阶级革命派的这些弱点、错误，从根源上讲，在于（）。', options:["不能充分发动和依靠人民群众", "中国民族资产阶级的软弱性和妥协性", "没有提出彻底的反帝反封建的革命纲领", "中国资产阶级革命派内部组织的松散和分化"], answer:'B' },
+    { id:302, type:'single', chapter:3, question:'1905年至1907年间，资产阶级革命派和改良派展开了一场大论战，双方论战的焦点是（）。', options:["要不要发动广大民众", "要不要实行民主共和政治", "要不要以革命手段推翻清王朝", "要不要进行社会革命"], answer:'C' },
+    { id:303, type:'single', chapter:3, question:'孙中山指出，民族主义是“要将满洲政府所有压制人民之手段、专制不平之政治、暴虐残忍之刑罚、勒派加抽之苛捐与及满洲政府所纵容之虎狼官吏，一切扫除”。孙中山的民族主义是要（）。', options:["把汉族军阀、官僚、地主也作为革命对象一并消灭", "结束清政府的专制统治及其媚外政策", "把民族革命作为政治革命的前提", "通过驱逐所有满人来改变民族歧视和民族压迫政策"], answer:'B' },
+    { id:304, type:'single', chapter:3, question:'清政府于1901年宣布实行“新政”，又于1906年宣布“预备仿行宪政”，其根本目的是（）。', options:["顺应民意", "实行君主立宪", "发展资本主义", "延续其反动统治"], answer:'D' },
+    { id:305, type:'single', chapter:3, question:'同盟会的政治纲领是“驱除鞑虔，恢复中华，创立民国，平均地权”。1905年11月，在同盟会机关报《民报》发刊词中，孙中山将同盟会的纲领概括为三大主义，后被称为三民主义。孙中山所说的政治革命，对应的是（）。', options:["民权主义", "民主主义", "民族主义", "民生主义"], answer:'A' },
+    { id:306, type:'single', chapter:3, question:'辛亥革命是资产阶级领导的以反对封建君主专制制度、建立资产阶级共和国为目的的革命。它使中国发生了历史性的巨变，但最终还是失败了。辛亥革命失败的根本原因是（）。', options:["不能建立团结革命力量的坚强政党", "不能充分发动和依靠广大人民群众", "没有提出反帝反封建的革命纲领", "在半殖民地半封建的中国，资本主义的建国方案是行不通的"], answer:'D' },
+    { id:307, type:'single', chapter:3, question:'1894年11月，在檀香山召开的兴中会成立大会通过了由孙中山起草的《兴中会章程》。在章程中，孙中山提出了（）的口号。', options:["“振兴中华”", "“反帝反封”", "“民主自由”", "“建立民国”"], answer:'A' },
+    { id:308, type:'single', chapter:3, question:'1913年宋教仁被刺后，孙中山开始看清袁世凯的真面目，毅然发动武装反袁的（）。', options:["护国运动", "“二次革命”", "护法运动", "辛亥革命"], answer:'B' },
+    { id:309, type:'single', chapter:3, question:'1894年，孙中山到檀香山组建了第一个革命团体（）。', options:["华兴会", "光复会", "兴中会", "同盟会"], answer:'C' },
+    { id:310, type:'single', chapter:3, question:'戊戌维新运动是中国民族资产阶级登上政治舞台的第一次表演，辛亥革命则开创了完全意义上的近代民族民主革命。两者的共同点是（）。', options:["都主张改革君主专制制度", "都主张在中国发展资本主义", "都是自下而上的救亡运动", "都提出了明确的反帝反封建的纲领"], answer:'B' },
+    { id:311, type:'single', chapter:3, question:'喊出“振兴中华”的孙中山，领导辛亥革命推翻了清王朝统治，建立了中华民国，结束了中国两千多年的封建君主专制制度，拉开了近代以来中国发生的深刻社会变革的序幕。但是，革命果实被窃取，“无量头颅无量血，可怜购得假共和”。辛亥革命之所以失败，从根本上说，是因为（）。', options:["不能充分发动和依靠人民群众", "没有提出彻底的反帝反封建的革命纲领", "不能建立坚强的革命政党，作为团结一切革命力量的强有力的核心", "在帝国主义时代，在半殖民地半封建的中国，资本主义的建国方案行不通"], answer:'D' },
+    { id:312, type:'single', chapter:3, question:'1840年鸦片战争以后，西方列强在中华大地上恣意妄为，封建统治者孱弱无能，中国逐步成为半殖民地半封建社会，国家蒙辱、人民蒙难、文明蒙尘，中国人民和中华民族遭受了前所未有的劫难。英雄的中国人民始终没有屈服，在救亡图存的道路上一次次抗争、一次次求索，展现了不畏强暴、自强不息的顽强意志。中国反帝反封建的资产阶级民主革命开始于（）。', options:["五四运动", "新文化运动", "中国共产党成立", "辛亥革命"], answer:'D' },
+    { id:313, type:'single', chapter:3, question:'（）年10月10日晚，驻武昌的新军工程第八营的革命党人打响了起义的第一枪。起义军血战通宵，最终占领武昌，取得首义的胜利。', options:["1919", "1905", "1912", "1911"], answer:'D' },
+    { id:314, type:'single', chapter:3, question:'宫崎滔天(1871—1922)，出生于日本九州熊本县的一个武士家庭，他结识孙中山后，即追随孙中山支持中国革命。他在1902年出版的自传《三十三年之梦》一书中，描述了第一次与孙中山相见时的场景。书中写到，孙中山“用一种难以形容的悲壮的语气和态度继续谈道‘现在竟把我国广大的土地和众多的人民当作俎上之肉，如被饿虎取而食之……我党一定发愤努力，不负诸位的厚望。也请诸位拿出力量援助我党，实现吾人的志业。拯救中国四亿的苍生……’”。这里的“我党”指的是（）。', options:["光复会", "同盟会", "兴中会", "国民党"], answer:'C' },
+    { id:315, type:'single', chapter:3, question:'1912年1月1日，孙中山在南京宣誓就职，改国号为中华民国，定1912年为民国元年，并成立中华民国临时政府。中华民国临时政府的性质是（）。', options:["封建军阀专制政府", "资产阶级共和国性质的革命政权", "各革命阶级联合专政的政府", "大地主大资产阶级的专制政府"], answer:'B' },
+    { id:316, type:'single', chapter:3, question:'1905年8月20日，孙中山和黄兴、宋教仁等人在日本东京成立（）。', options:["光复会", "同盟会", "华兴会", "岳王会"], answer:'B' },
+    { id:317, type:'single', chapter:3, question:'1915年12月25日，（）等人在云南组织“护国军”，宣布“独立”，很快形成席卷半个中国的护国运动。', options:["张作霖", "徐世昌", "杨森", "蔡锷"], answer:'D' },
+    { id:318, type:'single', chapter:3, question:'1917年6月，前清官僚（）率军北上，拥废帝溥仪复辟，仅12天就在全国人民的声讨中失败了。', options:["荣庆", "张勋", "赵尔巽", "杨森"], answer:'B' },
+    { id:319, type:'single', chapter:3, question:'南京临时政府在《告友邦书》中（）。', options:["决定拒绝偿还清政府与列强所订的不平等条约中的赔款", "决定废除清政府与列强所订的一切不平等条约", "企图承认清政府与列强所订的一切不平等条约和清政府所欠的一切外债", "决定拒绝偿还清政府所欠的一切外债"], answer:'C' },
+    { id:320, type:'single', chapter:3, question:'1911年5月，清政府宣布“铁路干线收归国有”，并与四国银行团订立粤汉、川汉铁路借款合同，借“国有”名义把铁路利权出卖给帝国主义，掀起四省保路风潮，其中以（）最烈。', options:["湖南", "四川", "广东", "湖北"], answer:'B' },
+    { id:321, type:'single', chapter:3, question:'在革命形势成熟的情况下，湖北新军中的革命团体共进会、文学社决定联合行动，在（）举行武装起义。', options:["黄冈", "襄阳", "宜昌", "武昌"], answer:'D' },
+    { id:322, type:'single', chapter:3, question:'“自古以来，皇帝被看作至高无上、神圣不可侵犯的绝对权威，如今连皇帝都可以被打倒，那么还有什么陈腐的东西不可以被怀疑、不可以被抛弃？”这说明（）。', options:["辛亥革命推动了中国的社会风俗变革，促使中国社会发生了新的积极变化", "辛亥革命在一定程度上打击了帝国主义的侵略势力", "辛亥革命沉重打击了中外反动势力", "辛亥革命推动了中国人民的思想解放，打开了禁锢思想进步的闸门"], answer:'D' },
+    { id:323, type:'single', chapter:3, question:'（）的失败，使孙中山认识到“南与北如一丘之貉”，想依靠南方军阀来反对北洋军阀，是行不通的。', options:["辛亥革命", "“二次革命”", "护国运动", "护法运动"], answer:'D' },
+    { id:324, type:'single', chapter:3, question:'（）年1月1日，孙中山在南京宣誓就职，改国号为中华民国，并成立中华民国临时政府。', options:["1911", "1919", "1905", "1912"], answer:'D' },
+    { id:325, type:'single', chapter:3, question:'“敢有帝制自为者，天下共击之”的民主主义观念是从（）开始深入人心的。', options:["维新变法", "五四运动", "辛亥革命", "大革命"], answer:'C' },
+    { id:326, type:'single', chapter:3, question:'1905年8月20日，孙中山和黄兴、宋教仁等人以兴中会和华兴会为基础，在日本东京成立中国同盟会。这是近代中国第一个领导资产阶级革命的全国性政党，它的成立标志着（）。', options:["资产阶级民主革命纲领的初步确立", "资产阶级革命派与改良派划清了界限", "中国延续了两千多年的封建帝制终于覆灭", "中国资产阶级民主革命进入了一个新的阶段"], answer:'D' },
+    { id:327, type:'single', chapter:3, question:'孙中山认为，西方资本主义在发展中出现了诸多社会问题。针对这些问题，他试图探讨一种一劳永逸的办法，既使中国富强，又避免产生贫富悬殊的现象，避免社会危机。为此，孙中山提出了（）。', options:["民族主义", "民生主义", "民权主义", "民主主义"], answer:'B' },
+    { id:328, type:'single', chapter:3, question:'孙中山(1866～1925)在回忆录中回忆说：“28岁那年，我就与20多个华侨，在海外成立起革命团体，决心用流血斗争推翻满清王朝。”孙中山“28岁那年”的主要行动是（）。', options:["领导同盟会会员推翻了清朝的反动统治", "成立兴中会，提出“振兴中华”的口号", "与革命党人一起发动黄花岗起义", "联合其他革命团体，成立中国同盟会"], answer:'B' },
+    { id:329, type:'single', chapter:3, question:'鸦片战争以后，中国逐步成为半殖民地半封建社会，国家蒙辱、人民蒙难、文明蒙尘。中华民族遭受了前所未有的劫难。标志着清政府已经彻底放弃抵抗外国侵略者的念头，甘当“洋人的朝廷”的事件是（）。', options:["《辛丑条约》的签订", "《马关条约》的签订", "日、俄两国在中国东北进行争夺在华利益的战争，清政府宣称“局外中立”", "中法战争以“中国不败而败，法国不胜而胜”而告结束"], answer:'A' },
+    { id:330, type:'single', chapter:3, question:'男子剪辫、女子放足之风迅速席卷全国，发生在（）时期。', options:["五四运动", "大革命", "辛亥革命", "维新变法"], answer:'C' },
+    { id:331, type:'single', chapter:3, question:'（）标志着以慈禧太后为首的清政府已经彻底放弃了抵抗外国侵略者的念头，甘当“洋人的朝廷”。', options:["英国人担任海关总税务司", "成立“内阁”", "辛酉政变的发动", "《辛丑条约》的签订"], answer:'D' },
+    { id:332, type:'single', chapter:3, question:'中国的资产阶级民主革命是以（）为代表的资产阶级革命派首先发动的。', options:["梁启超", "孙中山", "康有为", "盛宣怀"], answer:'B' },
+    { id:333, type:'single', chapter:3, question:'戊戌维新运动失败后，以（）为代表的革命派在中国掀起了一场资产阶级革命运动。', options:["蔡锷", "孙中山", "宋教仁", "黄兴"], answer:'B' },
+    { id:334, type:'single', chapter:3, question:'（）的成立，说明中国资产阶级民主革命进入了一个新的阶段。', options:["华兴会", "光复会", "岳王会", "同盟会"], answer:'D' },
+    { id:335, type:'single', chapter:3, question:'（）打开了中国进步潮流的闸门，传播了民主共和理念，为实现中华民族伟大复兴探索了道路。', options:["同盟会的成立", "维新变法", "辛亥革命", "“二次革命”"], answer:'C' },
+    { id:336, type:'single', chapter:3, question:'辛亥革命之所以失败，从主观方面来说，在于它的领导者资产阶级革命派本身存在着许多弱点和错误。资产阶级革命派这些弱点和错误的根源是（）。', options:["不能充分发动和依靠人民群众", "没有提出彻底的反帝反封建的革命纲领", "不能建立坚强的革命政党", "中国民族资产阶级的软弱性和妥协性"], answer:'D' },
+    { id:337, type:'single', chapter:3, question:'1912年3月，临时参议院颁布《中华民国临时约法》。它是中国历史上第一部具有资产阶级共和国宪法性质的法典，它规定了资产阶级共和国的国家、政府组织机构以及人民享有的各项民主权利。《中华民国临时约法》的颁布以根本大法的形式废除了（）。', options:["“耕者有其田”的主张", "封建地主土地所有制", "列强与中华民国签订的不平等条约", "封建君主专制制度"], answer:'D' },
+    { id:338, type:'single', chapter:3, question:'毛泽东说过，正是“帝国主义的侵略打破了中国人学西方的迷梦。很奇怪，为什么先生老是侵略学生呢？中国人向西方学得很不少，但是行不通，理想总是不能实现。多次奋斗，包括辛亥革命那样全国规模的运动，都失败了”。辛亥革命失败的根本原因是（）。', options:["没有提出彻底的反帝反封建的革命纲领", "资本主义的建国方案在当时的中国行不通", "不能充分发动和依靠人民群众", "不能建立坚强的革命政党作为强有力的核心"], answer:'B' },
+    { id:339, type:'single', chapter:3, question:'北洋军阀首领（）在帝国主义和国内反动势力，以及附从革命的旧官僚、立宪派的共同支持下，窃夺了辛亥革命的果实。', options:["袁世凯", "冯国璋", "孙传芳", "段祺瑞"], answer:'A' },
+    { id:340, type:'single', chapter:3, question:'（）年2月12日，清帝被迫退位。在中国延续了两千多年的封建君主专制制度终于覆灭。', options:["1912", "1919", "1911", "1905"], answer:'A' },
+    { id:341, type:'single', chapter:3, question:'革命派与改良派的大论战以（）为焦点。', options:["要不要以革命手段推翻清王朝", "要不要兴民权、设议院", "要不要进行社会革命", "要不要实行君主立宪"], answer:'A' },
+    { id:342, type:'single', chapter:3, question:'1912年2月12日，清帝退位。3月10日，袁世凯在北京就任临时大总统。随后，临时参议院决定将临时政府迁往北京。袁世凯窃夺辛亥革命的果实之后，建立了北洋政府。其性质是（）。', options:["代表大地主和买办资产阶级利益的北洋军阀反动政权", "代表资产阶级共和国性质的革命政权", "代表民族资产阶级、城市小资产阶级以及其他爱国分子的联合政权", "代表地主阶级、买办性的大资产阶级利益的一党专政和军事独裁统治"], answer:'A' },
+    { id:343, type:'single', chapter:3, question:'1914年，孙中山在日本组织（），坚持反袁武装斗争。', options:["中华革命党", "光复会", "兴中会", "同盟会"], answer:'A' },
+    { id:344, type:'single', chapter:3, question:'清政府于1901年宣布实行“新政”以后，又于1906年宣布“预备仿行宪政”，于1908年颁布《钦定宪法大纲》，制定了预备立宪期为9年的君主立宪方案。清政府改革的根本目的在于（）。', options:["发展资本主义", "延续清王朝的反动统治", "缓和阶级矛盾", "挽救民族危机"], answer:'B' },
+    { id:345, type:'single', chapter:3, question:'同盟会以（）为机关报，并确定了革命纲领。', options:["《新民丛报》", "《民报》", "《新青年》", "《时务报》"], answer:'B' },
+    { id:346, type:'single', chapter:3, question:'1912年8月，（）以同盟会为基础联合其他几个政党，组成国民党。', options:["李宗仁", "宋教仁", "梁启超", "蔡锷"], answer:'B' },
+    { id:347, type:'single', chapter:3, question:'辛亥革命失败后，以孙中山为代表的革命派继续反对封建军阀专制的统治，努力挽救共和制度。但是，孙中山并没有找到中国的真正出路。护法运动的失败，标志着（）', options:["中国完全沦为半殖民地半封建社会", "中国民族资产阶级领导的旧民主主义革命的失败", "中国人民和中华民族自鸦片战争以来的第一次全面觉醒", "中国资产阶级民主革命进入了一个新的阶段"], answer:'B' },
+    { id:348, type:'single', chapter:3, question:'1915年5月，为了让日本支持复辟帝制，袁世凯竟然基本接受日本提出的严重损害中国权益的（）。', options:["《塘沽协定》", "“二十一条”要求", "《秦土协定》", "“何梅协定”"], answer:'B' },
+    { id:349, type:'single', chapter:3, question:'近代中国第一个领导资产阶级革命的全国性政党是（）。', options:["中国同盟会", "兴中会", "中华革命党", "光复会"], answer:'A' },
+    { id:350, type:'single', chapter:3, question:'1903年至1904年，英国派兵侵入（），遭到当地爱国军民顽强英勇的反击。', options:["中国东北", "中国西藏", "中国台湾", "中国新疆"], answer:'B' },
+    { id:351, type:'single', chapter:3, question:'1903年，（）发表《驳康有为论革命书》，反对康有为的保皇观点，歌颂革命为“启迪民智，除旧布新”的良药。', options:["陈其美", "孙中山", "章炳麟", "蔡元培"], answer:'C' },
+    { id:352, type:'single', chapter:3, question:'孙中山领导的同盟会不仅提出了革命纲领，而且从事实际的革命活动，先后发动了多次武装起义。1911年4月27日的一次起义中，黄兴率敢死队120余人在广州举行起义，大部分在激战中牺牲，因此被称为是由同盟会发动的“影响最大”的一次起义。这次起义是（）。', options:["武昌起义", "辛亥革命", "萍浏醴起义", "黄花岗起义"], answer:'D' },
+    { id:353, type:'single', chapter:3, question:'孙中山本人沉痛地说过，当时中国“政治上、社会上种种黑暗腐败比前清更甚，人民困苦日甚一日”。这描述的是（）统治时期。', options:["广州国民政府", "武汉国民政府", "北洋政府", "南京国民政府"], answer:'C' },
+    { id:354, type:'single', chapter:3, question:'1915年12月，（）发表接受帝位申令，随后下令以1916年为“中华帝国洪宪元年”，准备在元旦举行登基大典。', options:["袁世凯", "爱新觉罗·溥仪", "马步芳", "段祺瑞"], answer:'A' },
+    { id:355, type:'single', chapter:3, question:'1911年，辛亥革命在武昌爆发，它推翻了清王朝，也推翻了中国两千多年的封建帝制，而这场革命的导火索就是保路运动。在保路运动中，规模最大、斗争最激烈的省份是（）。', options:["四川", "湖南", "广东", "湖北"], answer:'A' },
+    { id:356, type:'single', chapter:3, question:'1911年9月7日，署理四川总督赵尔丰下令向手无寸铁的请愿群众开枪，造成（）。在同盟会会员的参与下，广大群众掀起了全川的武装暴动。', options:["二七惨案", "“较场口血案”", "“成都血案”", "五卅惨案"], answer:'C' },
+    { id:357, type:'multiple', chapter:3, question:'辛亥革命之所以失败，从主观方面来说，在于它的领导者资产阶级革命派本身存在着许多弱点和错误，主要是（）。', options:["没有进行武装斗争", "不能建立坚强的革命政党", "没有提出彻底的反帝反封建的革命纲领", "不能充分发动和依靠人民群众"], answer:["B", "C", "D"] },
+    { id:358, type:'multiple', chapter:3, question:'1904年至1905年，为了争夺在华利益，（）两国在中国东北进行战争。清政府却宣称“局外中立”。', options:["法国", "日本", "俄国", "美国"], answer:["B", "C"] },
+    { id:359, type:'multiple', chapter:3, question:'戊戌维新运动和辛亥革命的共同点有（）。', options:["都是自上而下的救亡运动", "都未提出彻底的反帝反封建的纲领", "都主张改君主专制制度为君主立宪制度", "都主张在中国发展资本主义"], answer:["B", "D"] },
+    { id:360, type:'multiple', chapter:3, question:'1956年，毛泽东在《纪念孙中山先生》一文中指出，纪念伟大的革命先行者孙中山先生，“纪念他在辛亥革命时期，领导人民推翻帝制、建立共和国的丰功伟绩。”辛亥革命是（）。', options:["中国人民为救亡图存、振兴中华而奋起革命的一座里程碑", "中国民族资产阶级登上政治舞台的第一次表演", "—次比较完全意义上的资产阶级民主革命", "资产阶级领导的以反对封建君主专制制度、建立资产阶级共和国为目的的革命"], answer:["A", "C", "D"] },
+    { id:361, type:'multiple', chapter:3, question:'南京临时政府制定的（）等政策措施，集中代表和反映了中国民族资产阶级的愿望和利益。', options:["否定忠君尊孔教育，废止小学读经", "禁止贩卖华工，禁止买卖人口、废除奴婢", "扫除种种封建弊端，保护人权", "提倡兴办工厂、矿山、银行、垦殖事业"], answer:["A", "B", "C", "D"] },
+    { id:362, type:'multiple', chapter:3, question:'在经济上，北洋政府竭力维护的是（）的利益。', options:["帝国主义", "买办资产阶级", "地主阶级", "民族资产阶级"], answer:["A", "B", "C"] },
+    { id:363, type:'multiple', chapter:3, question:'资产阶级革命派的骨干包括（）。', options:["接受了先进思想的工人阶级", "小资产阶级知识分子", "资产阶级知识分子", "附和革命的旧官僚"], answer:["B", "C"] },
+    { id:364, type:'multiple', chapter:3, question:'《中华民国临时约法》是中国历史上第一部具有资产阶级共和国宪法性质的法典。它规定（）。', options:["中华民国的主权属于国民全体", "中华民国国民享有人身、财产、集会、结社、出版、言论等自由", "分设行政、司法、立法机关", "中华民国国民一律平等"], answer:["A", "B", "C", "D"] },
+    { id:365, type:'multiple', chapter:3, question:'大革命是在国共合作的条件下进行的，没有国共合作，不会在短时间内掀起这样一场革命。在这场革命中，中国共产党起着独特的、不可代替的作用。没有中国共产党，不会有这场大革命。中国共产党在大革命中的独特的、不可代替的作用表现在，中国共产党是（）。', options:["大革命的政治口号的提出者", "国民革命军的唯一领导者", "国共合作的倡导者和统一战线的组织者", "人民群众的主要发动者和组织者"], answer:["A", "C", "D"] },
+    { id:366, type:'multiple', chapter:3, question:'20世纪初，外国在华投资规模急速扩张，（）的利权是帝国主义掠夺的重要目标。', options:["铁路", "矿山", "文化", "金融"], answer:["A", "B"] },
+    { id:367, type:'multiple', chapter:3, question:'中国资产阶级革命派与改良派的根本不同之处在于，资产阶级革命派（）。', options:["始终重视广泛动员人民群众的力量", "最先制定了明确的反帝反封建的革命纲领", "选择了以武装起义推翻清王朝统治的斗争方式", "在踏上革命道路之时就高举起民主革命的旗帜"], answer:["C", "D"] },
+    { id:368, type:'multiple', chapter:3, question:'在近代历史上，辛亥革命是中国人民为救亡图存、振兴中华而奋起革命的一座里程碑，也永远是中华民族伟大复兴征程上一座巍然屹立的里程碑。这是因为（）。', options:["近代以来中国发生的深刻社会变革由此拉开序幕", "结束了在中国延续几千年的君主专制制度", "推翻了清政府", "它给苦苦探寻救亡图存出路的中国人民指明了前进方向、提供了全新选择"], answer:["A", "B", "C"] },
+    { id:369, type:'multiple', chapter:3, question:'1905年至1907年，围绕中国究竟是采用革命手段还是改良方式这个问题，革命派与改良派展开一场大论战，双方争论的问题有（）。', options:["要不要兴民权、设议院，实行君主立宪", "要不要以革命手段推翻清王朝", "要不要推翻帝制实行共和", "要不要进行社会革命"], answer:["B", "C", "D"] },
+    { id:370, type:'multiple', chapter:3, question:'毛泽东指出，辛亥革命“有它胜利的地方，也有它失败的地方。你们看，辛亥革命把皇帝赶跑，这不是胜利了吗？”说它失败主要是因为（）。', options:["社会经济、思想习惯和社会风俗没有发生变化", "近代中国社会的主要矛盾没有解决", "中国半殖民地半封建的社会性质和人民的悲惨境遇没有改变", "反帝反封建的革命任务没有完成"], answer:["B", "C", "D"] },
+    { id:371, type:'multiple', chapter:3, question:'美籍华人、史学家费正清在《中国和日本》一章曾这样写道：“在广东，小规模的革命党人起义虽遭镇压，可是在汉口，1911年10月10日，革命者的一家炸弹制造厂的意外爆炸，导致了附近帝国军队的兵变。”这场“兵变”(）。', options:["打开了清王朝统治的缺口", "掀起了辛亥革命的高潮", "成为创建人民军队的开端", "揭开了北伐战争的序幕"], answer:["A", "B"] },
+    { id:372, type:'multiple', chapter:3, question:'孙中山先生是伟大的民族英雄、伟大的爱国主义者、中国民主革命的伟大先驱，一生以革命为己任，立志救国救民，为中华民族作出了彪炳史册的贡献。孙中山先生的伟大表现在（）。', options:["高扬反对封建专制统治的斗争旗帜", "提出民族、民权、民生的三民主义政治纲领", "领导了近百次武装起义", "率先发出“振兴中华”的呐喊"], answer:["A", "B", "D"] },
+    { id:373, type:'multiple', chapter:3, question:'毛泽东指出，辛亥革命“有它胜利的地方，也有它失败的地方。你们看，辛亥革命把皇帝赶跑，这不是胜利了吗？说它失败，是说辛亥革命只把一个皇帝赶跑，中国仍旧在帝国主义和封建主义的压迫之下，反帝反封建的革命任务并没有完成”。辛亥革命失败的主观原因包括（）。', options:["没有提出彻底的反帝反封建的革命纲领", "不能充分发动和依靠人民群众", "不能建立坚强的革命政党", "袁世凯窃取辛亥革命的果实"], answer:["A", "B", "C"] },
+    { id:374, type:'multiple', chapter:3, question:'中国共产党人是孙中山先生革命事业最坚定的支持者、最忠诚的合作者、最忠实的继承者。之所以这样说，是因为中国共产党（）。', options:["建立最广泛的革命统一战线，掀起轰轰烈烈的大革命，给北洋军阀反动统治以沉重打击", "在成立之初就提出反帝反封建的民主革命纲领", "不断实现和发展了孙中山先生和辛亥革命先驱的伟大抱负", "同孙中山先生领导的中国国民党携手合作，帮助国民党完成改组"], answer:["A", "B", "C", "D"] },
+    { id:375, type:'multiple', chapter:3, question:'北洋军阀统治时期，（）借助于政治势力，组成官僚买办资本集团，操纵、垄断财政金融和工业、运输业。', options:["民族资产阶级", "军阀", "官僚", "小资产阶级知识分子"], answer:["B", "C"] },
+    { id:376, type:'multiple', chapter:3, question:'1905年至1907年间，资产阶级革命派与改良派分别以《民报》《新民丛报》为主要舆论阵地，展开了一场大论战。这场论战的主要内容包括（）。', options:["要不要进行社会革命", "要不要废八股、改科举和兴西学", "要不要以革命手段推翻清王朝", "要不要推翻帝制，实行共和"], answer:["A", "C", "D"] },
+    { id:377, type:'multiple', chapter:3, question:'辛亥革命是中国人民和中国先进分子为实现民族独立、人民解放进行的一次伟大而艰辛的探索，它为实现中华民族伟大复兴探索了道路。辛亥革命一百多年来的历史启示我们，实现中华民族伟大复兴，必须（）。', options:["实现社会主义、共产主义", "清楚道路是最根本问题", "同舟共济，依靠团结战胜前进道路上的一切风险挑战", "有领导中国人民前进的坚强力量"], answer:["B", "C", "D"] },
+    { id:378, type:'multiple', chapter:3, question:'在武昌起义和各省政权更迭的过程中，资产阶级革命派表现出了（）。', options:["妥协态度", "勇敢精神", "软弱性", "革命性"], answer:["A", "B", "C", "D"] },
+    { id:379, type:'multiple', chapter:3, question:'袁世凯称帝败亡之后，中国陷入了军阀割据的局面，其原因是（）。', options:["中国主要是地方性的农业经济，没有形成统一的资本主义市场", "民族意识尚未觉醒", "帝国主义国家在中国采取划分势力范围的分裂剥削政策", "辛亥革命完全无法推动中国的社会变革"], answer:["A", "C"] },
+    { id:380, type:'multiple', chapter:3, question:'从1904年开始，资产阶级革命团体在我国各地次第成立，如（）等。', options:["保国会", "华兴会", "科学补习所", "光复会"], answer:["B", "C", "D"] },
+    { id:381, type:'multiple', chapter:3, question:'鸦片战争以后，西方列强野蛮入侵，封建统治腐朽无能，国家战乱不已，人民饥寒交迫，中国人民和中华民族遭受世所罕见的深重苦难。要实现民族独立、人民解放和国家富强、人民富裕，就必须推翻封建专制统治，对中国社会进行根本变革。辛亥革命的发生，是（）。', options:["近代以来中国社会矛盾激化的必然结果", "中国民族资产阶级登上政治舞台的第一次表演", "当时中国人民争取民族独立、振兴中华深切愿望的集中反映", "当时中国人民为救亡图存而前赴后继顽强斗争的集中体现"], answer:["A", "C", "D"] },
+    { id:382, type:'multiple', chapter:3, question:'在统治的最后几年，为了摆脱困境，清政府采取了（）措施。', options:["1901年宣布实行“新政”", "下令从1906年起正式废除科举考试，颁布新的学制", "1908年颁布《钦定宪法大纲》", "1906年宣布“预备仿行宪政”"], answer:["A", "B", "C", "D"] },
+    { id:383, type:'multiple', chapter:3, question:'1905年至1907年间发生的资产阶级革命派与改良派的论战，也暴露了革命派在思想理论方面的弱点，主要表现在革命派（）。', options:["反对贫苦农民“夺富人之田为己有”", "只是希望通过“有秩序的革命”来避免动乱和帝国主义的干涉", "所说的“国民”，主要还是指资产阶级及其知识分子，而不是广大的劳动群众", "对“革命是否会招致帝国主义干涉”的问题不敢作出理直气壮的正面回答"], answer:["A", "B", "C", "D"] },
+    { id:384, type:'multiple', chapter:3, question:'辛亥革命开创了完全意义上的近代民族民主革命。但是，由于历史进程和社会条件的制约，由于没有找到解决中国前途命运问题的正确道路和领导力量，辛亥革命（）。', options:["没有改变旧中国半殖民地半封建的社会性质", "没有推动中国的社会变革", "没有完成实现民族独立、人民解放的历史任务", "没有改变中国人民的悲惨境遇"], answer:["A", "C", "D"] },
+    { id:385, type:'multiple', chapter:3, question:'习近平在纪念辛亥革命110周年大会上的讲话中指出，孙中山先生和辛亥革命先驱为中华民族建立的历史功绩彪炳千秋，在辛亥革命中英勇奋斗和壮烈牺牲的志士们名垂青史，辛亥革命永远是中华民族伟大复兴征程上一座巍然屹立的里程碑。关于辛亥革命，以下说法中正确的有（）。', options:["撼动了反动统治秩序的根基，在中华大地上建立起亚洲第一个共和制国家", "传播了民主共和的理念，打开了中国进步潮流的闸门", "极大促进了中华民族的思想解放", "为实现中华民族伟大复兴奠定了根本政治前提和制度基础"], answer:["A", "B", "C"] },
+    { id:386, type:'multiple', chapter:3, question:'1905年8月，中国同盟会正式成立。同盟会以《民报》为机关报，并确定了革命纲领。1905年11月，在同盟会机关报《民报》发刊词中，孙中山将同盟会的纲领概括为三大主义，即民族主义、民权主义、民生主义，后被称为三民主义。孙中山的三民主义学说（）。', options:["是一个比较完整而明确的资产阶级民主革命纲领", "对推动革命的发展产生了重大而积极的影响", "从正面鲜明地提出反对帝国主义的主张", "初步描绘出中国还不曾有过的资产阶级共和国方案"], answer:["A", "B", "D"] },
+    { id:387, type:'multiple', chapter:3, question:'资产阶级革命派的中坚力量的出现与（）有关。', options:["清政府派遣留学生", "戊戌维新运动", "清政府兴办学堂", "俄国十月革命"], answer:["A", "B", "C"] },
+    { id:388, type:'multiple', chapter:3, question:'三民主义中的民族主义是指（）。', options:["平均地权", "恢复中华", "驱除鞑虏", "创立民国"], answer:["B", "C"] },
+    { id:389, type:'multiple', chapter:3, question:'1912年1月1日，孙中山在南京宣誓就职，改国号为中华民国，并成立中华民国临时政府。南京临时政府是一个资产阶级共和国性质的革命政权的原因是（）。', options:["资产阶级革命派在这个政权中占有领导和主体的地位", "各项政策措施在相当程度上符合广大中国人民的利益", "政策措施集中代表和反映了中国民族资产阶级的愿望和利益", "颁布了中国历史上第一部具有无产阶级性质的法典"], answer:["A", "B", "C"] },
+    { id:390, type:'multiple', chapter:3, question:'1905年11月，在同盟会机关报《民报》发刊词中，孙中山将同盟会的纲领概括为三大主义，即（），后被称为三民主义。', options:["民生主义", "民本主义", "民族主义", "民权主义"], answer:["A", "C", "D"] },
+    { id:391, type:'multiple', chapter:3, question:'1905年至1907年革命派与改良派论战的意义是（）。', options:["促进了革命形势的发展", "传播了民主革命思想", "支持了贫苦农民“夺富人之田为己有”的主张", "划清了革命与改良的界限"], answer:["A", "B", "D"] },
+    { id:392, type:'multiple', chapter:3, question:'北洋军阀是在清朝末年由袁世凯建立起来的封建的买办的反动政治武装集团。他们以地主阶级和买办资产阶级作为自己的主要支柱，以外国帝国主义作为自己的主要靠山。他们在统治上的专制体现在（）。', options:["经济上，北洋政府竭力维护帝国主义、地主阶级和买办资产阶级的利益", "军事上，建立庞大的军队和全国性特务系统", "政治上，北洋政府实行军阀官僚的专制统治", "文化思想上，尊孔复古思潮猖獗一时"], answer:["A", "C", "D"] },
+    { id:393, type:'multiple', chapter:3, question:'1905 年至1907 年间，围绕中国社会变革问题，资产阶级革命派与改良派分别以《民报》《新民丛报》为主要舆论阵地，展开了一场论战，这场论战（）。', options:["暴露了革命派思想理论方面的弱点", "实际上是资产阶级思想和封建主义思想的交锋", "聚焦要不要以革命手段推翻清王朝", "传播了民主革命思想，促进了革命形势的发展"], answer:["A", "C", "D"] },
+    { id:394, type:'multiple', chapter:3, question:'在清朝的最后几年里，（）致使民怨沸腾，社会矛盾进一步激化。', options:["各级官吏中饱私囊", "政府划分土地给农民自行耕种", "各种旧税多次被追加", "巧立名目的新税层出不穷"], answer:["A", "C", "D"] },
+    { id:395, type:'multiple', chapter:3, question:'辛亥革命失败后，资产阶级革命派为挽救共和制度而进行的斗争主要有（）。', options:["护国运动", "保路运动", "二次革命", "护法运动"], answer:["A", "C", "D"] },
+    { id:396, type:'multiple', chapter:3, question:'（）表现了南京临时政府的局限性。', options:["南京临时政府没有提出任何可以满足农民土地要求的政策和措施", "南京临时政府企图用承认一切不平等条约和一切外债，来换取列强承认中华民国", "南京临时政府禁止种植和吸食鸦片", "《中华民国临时约法》规定“以参议院、临时大总统、国务员、法院行使其统治权”"], answer:["A", "B"] },
+    { id:397, type:'multiple', chapter:3, question:'三民主义中的民权主义是指（）。', options:["核定全国土地的地价", "推翻封建君主专制制度", "建立中华民族“独立的国家”", "建立资产阶级民主共和国"], answer:["B", "D"] },
+    { id:398, type:'multiple', chapter:3, question:'在中外反动派的严重压迫下，20世纪初，各阶层人民的斗争风起云涌、遍及全国，包括（）。', options:["各阶层人民的反洋教斗争", "工人罢工，商人罢市", "拒俄、拒法、抵制美货等爱国运动", "农民、手工业者的抗租、抗捐、抗税斗争"], answer:["A", "B", "C", "D"] },
+    { id:399, type:'multiple', chapter:3, question:'《中华民国临时约法》是中国历史上第一部具有资产阶级共和国宪法性质的法典。毛泽东指出：“民国元年的《中华民国临时约法》在那个时期是一个比较好的东西；当然，是不完全的，有缺点的，是资产阶级性质的，但它具有一定的革命性和民主性。”这是因为《中华民国临时约法》（）。', options:["消灭了封建土地制度，没收了官僚、地主所占有的土地和财产", "以根本大法的形式废除了两千多年来的封建君主专制制度", "规定各级政权机关一律实行民主集中制", "规定中华民国之主权属于国民全体"], answer:["B", "D"] },
+    { id:400, type:'multiple', chapter:3, question:'辛亥革命是一次比较完全意义上的资产阶级民主革命。这是因为资产阶级革命派（）。', options:["提出了比较系统的纲领", "同农民结成了联盟", "建立了中华民国，颁布了《临时约法》", "组建了比较完备的政党"], answer:["A", "C", "D"] },
+    { id:401, type:'multiple', chapter:3, question:'以袁世凯为首的封建军阀制定（）一系列反动法令，剥夺人民的言论、出版、集会、结社等各种政治权利。', options:["《暂行新刑律》", "《戒严法》", "《中华民国临时约法》", "《资政新篇》"], answer:["A", "B"] },
+    { id:402, type:'truefalse', chapter:3, question:'辛亥革命改变了旧中国半殖民地半封建的社会性质。', options:["正确", "错误"], answer:'B' },
+    { id:403, type:'truefalse', chapter:3, question:'在1905年同盟会机关报《民报》发刊词中，孙中山对于民族主义的概括包括反对帝国主义，反对中国的官僚、军阀、地主等。', options:["正确", "错误"], answer:'B' },
+    { id:404, type:'truefalse', chapter:3, question:'《中华民国约法》是中国历史上第一部具有资产阶级共和国宪法性质的法典。', options:["正确", "错误"], answer:'B' },
+    { id:405, type:'truefalse', chapter:3, question:'辛亥革命的失败表明，资产阶级共和国的方案不能救中国。', options:["正确", "错误"], answer:'A' },
+    { id:406, type:'truefalse', chapter:3, question:'近代中国的革命是被外国侵略者和本国封建统治者逼迫出来的。', options:["正确", "错误"], answer:'A' },
+    { id:407, type:'truefalse', chapter:3, question:'孙中山曾寄希望清朝政府能进行自上而下的改革。', options:["正确", "错误"], answer:'A' },
+    { id:408, type:'truefalse', chapter:3, question:'中国共产党人继承和发展了孙中山的革命事业，并把它推进到了新的阶段。', options:["正确", "错误"], answer:'A' },
+    { id:409, type:'truefalse', chapter:3, question:'辛亥革命取得了巨大的成功，但仍以失败而告终。', options:["正确", "错误"], answer:'A' },
+    { id:410, type:'truefalse', chapter:3, question:'辛亥革命的发生具有历史的必然性。', options:["正确", "错误"], answer:'A' },
+    { id:411, type:'truefalse', chapter:3, question:'19世纪末20世纪初，中国民族资本主义得到初步发展。', options:["正确", "错误"], answer:'A' },
+    { id:412, type:'truefalse', chapter:3, question:'革命派与改良派展开大论战的舆论阵地是《民报》和《时务报》。', options:["正确", "错误"], answer:'B' },
+    { id:413, type:'truefalse', chapter:3, question:'《中华民国临时约法》废除了封建君主专制制度，确认了资产阶级共和国的政治制度。', options:["正确", "错误"], answer:'A' },
+    { id:414, type:'truefalse', chapter:3, question:'预备立宪并没有能够挽救清王朝，反而激化了社会矛盾，加重了危机。', options:["正确", "错误"], answer:'A' },
+    { id:415, type:'truefalse', chapter:3, question:'当袁世凯、张勋先后复辟帝制时，均受到了社会舆论的强烈谴责和人民群众的坚决反抗，这是因为民主共和的观念已经深入人心。', options:["正确", "错误"], answer:'A' },
+    { id:416, type:'truefalse', chapter:3, question:'在晚清发动革命会引起下层社会暴乱，招致外国的干涉、瓜分，使中国“流血成河”“亡国灭种”，所以要爱国就不能革命，只能改良、立宪。', options:["正确", "错误"], answer:'B' },
+    { id:417, type:'truefalse', chapter:3, question:'辛亥革命推翻了封建势力的政治代表、帝国主义在中国的代理人清王朝的统治。', options:["正确", "错误"], answer:'A' },
+    { id:418, type:'truefalse', chapter:3, question:'南京临时政府是一个资产阶级共和国性质的革命政权。', options:["正确", "错误"], answer:'A' },
+    { id:419, type:'truefalse', chapter:3, question:'同盟会纲领中的民族主义从正面鲜明地提出了反对帝国主义的主张。', options:["正确", "错误"], answer:'B' },
+    { id:420, type:'truefalse', chapter:3, question:'北洋政府统治时期，帝国主义分子鼓吹孔教是“中国独一无二之根本”，是出于西方对东亚文化、中国文化的尊重、向往和赞扬。', options:["正确", "错误"], answer:'B' },
+    { id:421, type:'truefalse', chapter:3, question:'辛亥革命赶跑了皇帝，改变了中国人民的悲惨命运，实现了民族独立、人民解放的历史任务。', options:["正确", "错误"], answer:'B' },
+    { id:422, type:'truefalse', chapter:3, question:'同盟会内部的组织比较松懈，派系纷杂，缺乏统一和稳定的领导核心。', options:["正确", "错误"], answer:'A' },
+  ];
+}
+
+// ============================================================
+//  工具函数
+// ============================================================
+
+/** Fisher–Yates 洗牌 */
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** 按题型分组洗牌（保持单选→多选→判断顺序，组内随机） */
+function shuffleByType(arr) {
+  const groups = { single: [], multiple: [], truefalse: [] };
+  arr.forEach(q => {
+    if (groups[q.type]) groups[q.type].push(q);
+    else groups[q.type] = [q];
+  });
+  const result = [];
+  ['single', 'multiple', 'truefalse'].forEach(t => {
+    result.push(...shuffle(groups[t]));
+  });
+  return result;
+}
+
+/** 生成唯一 ID */
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+/** 格式化时间 */
+function fmtDate(ts) {
+  const d = new Date(ts);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/** 题型中文名 */
+function typeLabel(type) {
+  return { single: '单选题', multiple: '多选题', truefalse: '判断题' }[type] || type;
+}
+
+/** 答案显示 */
+function formatAnswer(q) {
+  if (q.type === 'multiple') {
+    return Array.isArray(q.answer) ? q.answer.sort().join('、') : q.answer;
+  }
+  return q.answer;
+}
+
+/** 判断答案是否正确 */
+function checkAnswer(question, userAnswer) {
+  if (question.type === 'multiple') {
+    const correct = [...question.answer].sort().join('');
+    const user = [...(userAnswer || [])].sort().join('');
+    return correct === user;
+  }
+  return question.answer === userAnswer;
+}
+
+// ============================================================
+//  应用状态
+// ============================================================
+
+let bank = loadBank();                    // 完整题库
+let wrongBook = loadWrongBook();          // 累计错题本
+let allSessions = loadSessions();         // 历史训练记录
+
+let currentSession = null;                // 当前训练会话
+let currentView = 'home';                 // 当前视图
+let previousView = 'home';                // 上一个视图（用于返回导航）
+
+// 会话结构:
+// { id, startedAt, questions: [...], answers: [], results: [], currentIdx, finished }
+
+// ============================================================
+//  渲染引擎
+// ============================================================
+
+const $app = document.getElementById('app');
+const $toast = document.getElementById('toast-container');
+
+let _popstateNavigating = false;           // 防止 popstate 时重复 pushState
+
+function render() {
+  switch (currentView) {
+    case 'home': renderHome(); break;
+    case 'setup': renderSetup(); break;
+    case 'quiz': renderQuiz(); break;
+    case 'result': renderResult(); break;
+    case 'tempWrong': renderTempWrongView(); break;
+    case 'wrongBook': renderWrongBook(); break;
+    case 'sessionDetail': renderSessionDetail(); break;
+    case 'manage': renderManage(); break;
+    default: renderHome();
+  }
+  // 同步 URL hash（浏览器前进/后退支持）
+  if (!_popstateNavigating) {
+    const hash = '#' + currentView;
+    if (window.location.hash !== hash) {
+      history.pushState(null, '', hash);
+    }
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============ Toast ============
+function showToast(msg, type = 'info', duration = 2000) {
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  $toast.appendChild(el);
+  setTimeout(() => { el.remove(); }, duration);
+}
+
+// ============ 首页 ============
+function renderHome() {
+  const totalQ = bank.length;
+  const totalWrong = wrongBook.length;
+
+  // 训练历史（最近5次）
+  let historyHTML = '';
+  if (allSessions.length > 0) {
+    const recent = allSessions.slice(-5).reverse();
+    historyHTML = '<div class="card" style="margin-top:16px;"><h3 style="margin-bottom:12px;">📋 训练记录</h3>';
+    recent.forEach((sess, i) => {
+      const correct = sess.questions.filter((_, j) => sess.results[j]).length;
+      const total = sess.questions.length;
+      const pct = Math.round((correct / total) * 100);
+      const realIdx = allSessions.length - i;
+      historyHTML += `
+        <div class="result-item correct-item session-card" style="cursor:pointer;margin-bottom:6px;position:relative;" onclick="viewSessionDetail(${realIdx - 1})">
+          <div class="result-icon">${pct >= 90 ? '🎉' : pct >= 60 ? '💪' : '😢'}</div>
+          <div class="result-body" style="flex:1;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="q-text" style="margin:0;">第${realIdx}次训练 · ${fmtDate(sess.startedAt)}</span>
+              <span style="font-weight:700;font-size:16px;color:${pct >= 90 ? 'var(--correct)' : pct >= 60 ? 'var(--gold)' : 'var(--wrong)'};">${correct}/${total} (${pct}%)</span>
+            </div>
+          </div>
+          <span class="session-delete-btn" onclick="event.stopPropagation();deleteSession(${realIdx - 1})" title="删除此记录">×</span>
+        </div>`;
+    });
+    if (allSessions.length > 5) {
+      historyHTML += `<div style="text-align:center;margin-top:8px;font-size:13px;color:var(--text-secondary);">
+        共 ${allSessions.length} 次训练记录，仅显示最近5次
+      </div>`;
+    }
+    historyHTML += '</div>';
+  }
+
+  $app.innerHTML = `
+    <div class="header">
+      <div class="icon">📜</div>
+      <h1>历史题库训练系统</h1>
+      <div class="subtitle">期末机考 · 专项训练</div>
+    </div>
+
+    <div class="home-stats">
+      <div class="stat-card">
+        <div class="num">${totalQ}</div>
+        <div class="label">题库总量</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" style="color:${totalWrong > 0 ? 'var(--wrong)' : 'var(--correct)'}">${totalWrong}</div>
+        <div class="label">累计错题</div>
+      </div>
+      <div class="stat-card">
+        <div class="num">${ (() => { const ids = new Set(); allSessions.forEach(s => s.questions.forEach(q => ids.add(q.id))); return ids.size; })() }</div>
+        <div class="label">已抽题目</div>
+      </div>
+    </div>
+
+    <div class="card home-actions" style="margin-top:16px;">
+      <button class="btn btn-primary btn-large btn-block" onclick="goSetup()">
+        🎯 开始训练
+      </button>
+      <button class="btn btn-danger btn-large btn-block" onclick="goWrongBook()" ${totalWrong === 0 ? 'disabled' : ''}>
+        📖 错题本 (${totalWrong}题)
+      </button>
+      <button class="btn btn-ghost btn-block" onclick="goManage()">
+        ⚙️ 题库管理
+      </button>
+    </div>
+
+    ${historyHTML}
+  `;
+}
+
+function countByChapter() {
+  const chapters = new Set(bank.map(q => q.chapter));
+  return chapters.size;
+}
+
+// ============ 训练设置 ============
+function goSetup() {
+  currentView = 'setup';
+  render();
+}
+
+function renderSetup() {
+  const maxQ = bank.length;
+  $app.innerHTML = `
+    <div class="header">
+      <div class="icon">🎯</div>
+      <h1>开始训练</h1>
+      <div class="subtitle">随机抽题，独立训练</div>
+    </div>
+
+    <div class="card">
+      <div style="text-align:center;">
+        <label style="font-size:16px;font-weight:600;display:block;margin-bottom:14px;">
+          本次训练需要抽取多少道题目？
+        </label>
+        <div class="setup-input-group" style="justify-content:center;">
+          <input type="number" id="drawCount" value="50" min="1" max="${maxQ}"
+                 onkeydown="if(event.key==='Enter')startTraining()" autofocus>
+          <span style="font-size:15px;color:var(--text-secondary);">/ ${maxQ} 题</span>
+        </div>
+        <div class="setup-hint">
+          题库共 <strong>${maxQ}</strong> 道题目，涵盖 <strong>${countByChapter()}</strong> 个章节
+        </div>
+        <div class="btn-row" style="justify-content:center;margin-top:20px;">
+          <button class="btn btn-primary btn-large" onclick="startTraining()">🚀 开始训练</button>
+          <button class="btn btn-ghost" onclick="currentView='home';render();">返回首页</button>
+        </div>
+      </div>
+    </div>
+  `;
+  // 自动聚焦输入框
+  setTimeout(() => {
+    const inp = document.getElementById('drawCount');
+    if (inp) { inp.focus(); inp.select(); }
+  }, 100);
+}
+
+// ============ 开始训练 ============
+function startTraining() {
+  const inp = document.getElementById('drawCount');
+  const count = parseInt(inp?.value) || 0;
+
+  if (count < 1 || count > bank.length) {
+    showToast(`请输入 1 ~ ${bank.length} 之间的数字`, 'error');
+    return;
+  }
+
+  // 按题型分类题目：单选 / 多选 / 判断
+  const singles = bank.filter(q => q.type === 'single');
+  const multiples = bank.filter(q => q.type === 'multiple');
+  const truefalses = bank.filter(q => q.type === 'truefalse');
+
+  // 按 40% / 30% / 30% 比例分配
+  let singleCount = Math.round(count * 0.40);
+  let multiCount = Math.round(count * 0.30);
+  let tfCount = count - singleCount - multiCount;
+
+  // 如果某类题目不够，调整分配
+  if (singleCount > singles.length) {
+    const deficit = singleCount - singles.length;
+    singleCount = singles.length;
+    // 把缺的加到多选上
+    multiCount = Math.min(multiCount + deficit, multiples.length);
+    tfCount = count - singleCount - multiCount;
+  }
+  if (multiCount > multiples.length) {
+    const deficit = multiCount - multiples.length;
+    multiCount = multiples.length;
+    // 把缺的加到判断上
+    tfCount = Math.min(tfCount + deficit, truefalses.length);
+    singleCount = count - multiCount - tfCount;
+    if (singleCount > singles.length) {
+      singleCount = singles.length;
+      tfCount = count - singleCount - multiCount;
+    }
+  }
+  if (tfCount > truefalses.length) {
+    const deficit = tfCount - truefalses.length;
+    tfCount = truefalses.length;
+    // 把缺的分配到单选和多选
+    const remaining = count - singleCount - multiCount - tfCount;
+    if (remaining > 0) {
+      singleCount = Math.min(singleCount + Math.round(remaining * 0.6), singles.length);
+      multiCount = Math.min(multiCount + (remaining - Math.round(remaining * 0.6)), multiples.length);
+    }
+  }
+
+  // 确保总数正确
+  singleCount = Math.min(singleCount, singles.length);
+  multiCount = Math.min(multiCount, multiples.length);
+  tfCount = Math.min(tfCount, truefalses.length);
+
+  // 智能抽题：优先未抽过 > 曾答错 > 随机
+  const previouslyDrawnIds = new Set();
+  const previouslyWrongIds = new Set();
+  allSessions.forEach(sess => {
+    sess.questions.forEach((q, i) => {
+      previouslyDrawnIds.add(q.id);
+      if (!sess.results[i]) previouslyWrongIds.add(q.id);
+    });
+  });
+  wrongBook.forEach(wb => previouslyWrongIds.add(wb.id));
+
+  function smartDraw(pool, need) {
+    if (need <= 0 || pool.length === 0) return [];
+    // 分桶
+    const never = pool.filter(q => !previouslyDrawnIds.has(q.id));
+    const wrong = pool.filter(q => previouslyWrongIds.has(q.id) && previouslyDrawnIds.has(q.id));
+    const rest = pool.filter(q => previouslyDrawnIds.has(q.id) && !previouslyWrongIds.has(q.id));
+    // 各桶内随机，优先未做 > 曾错 > 已做
+    const result = [...shuffle(never), ...shuffle(wrong), ...shuffle(rest)];
+    return result.slice(0, need);
+  }
+
+  // 从各类中智能抽取
+  const drawnSingles = smartDraw(singles, singleCount);
+  const drawnMultiples = smartDraw(multiples, multiCount);
+  const drawnTruefalses = smartDraw(truefalses, tfCount);
+
+  // 按单-多-判顺序合并
+  const drawn = [...drawnSingles, ...drawnMultiples, ...drawnTruefalses];
+
+  // 如果总数还不足（某类题目不够），用剩余的题目补充
+  if (drawn.length < count) {
+    const usedIds = new Set(drawn.map(q => q.id));
+    const remaining = bank.filter(q => !usedIds.has(q.id));
+    const extra = shuffle(remaining).slice(0, count - drawn.length);
+    drawn.push(...extra);
+  }
+
+  currentSession = {
+    id: uid(),
+    startedAt: Date.now(),
+    questions: drawn,
+    answers: new Array(drawn.length).fill(null),
+    results: new Array(drawn.length).fill(null),
+    currentIdx: 0,
+    finished: false,
+  };
+
+  previousView = 'setup'; currentView = 'quiz';
+  render();
+}
+
+// ============ 答题界面 ============
+function renderQuiz() {
+  const s = currentSession;
+  if (!s) { currentView = 'home'; render(); return; }
+
+  const idx = s.currentIdx;
+  const total = s.questions.length;
+  const q = s.questions[idx];
+  const answered = s.results[idx] !== null;
+  const isCorrect = s.results[idx];
+  const progress = ((idx) / total) * 100;  // 当前题号占总数的比例
+
+  let typeBadge = '';
+  let badgeClass = '';
+  switch (q.type) {
+    case 'single':   badgeClass = 'badge-single'; typeBadge = '单选题'; break;
+    case 'multiple': badgeClass = 'badge-multiple'; typeBadge = '多选题'; break;
+    case 'truefalse': badgeClass = 'badge-truefalse'; typeBadge = '判断题'; break;
+  }
+
+  // 选项渲染
+  const isMulti = q.type === 'multiple';
+  const userAns = s.answers[idx];
+  const userAnsSet = isMulti ? new Set(userAns || []) : new Set(userAns ? [userAns] : []);
+
+  let optionsHTML = '';
+  if (isMulti) {
+    optionsHTML += '<div class="multi-hint">⚠️ 此题为多选题，请选择所有正确答案</div>';
+  }
+
+  q.options.forEach((opt, oi) => {
+    const letter = String.fromCharCode(65 + oi);
+    let cls = 'option-item';
+    if (answered) cls += ' disabled';
+
+    // 选中状态
+    if (userAnsSet.has(letter)) cls += ' selected';
+    // 反馈状态
+    if (answered) {
+      const isCorrectAnswer = isMulti
+        ? (Array.isArray(q.answer) && q.answer.includes(letter))
+        : (q.answer === letter);
+      const wasChosen = userAnsSet.has(letter);
+      if (isCorrectAnswer) cls += ' correct';
+      else if (wasChosen) cls += ' wrong';
+    }
+
+    const checkIcon = isMulti ? '' : '';
+    optionsHTML += `
+      <div class="${cls}" data-letter="${letter}" onclick="${answered ? '' : (isMulti ? `toggleMulti('${letter}')` : `selectSingle('${letter}')`)}">
+        <div class="option-letter">${letter}</div>
+        <div class="option-text">${opt}</div>
+        <div class="option-check">${userAnsSet.has(letter) ? '✓' : ''}</div>
+      </div>
+    `;
+  });
+
+  // 反馈信息
+  let feedbackHTML = '';
+  if (answered) {
+    if (isCorrect) {
+      feedbackHTML = `<div class="feedback feedback-correct">✅ 回答正确！</div>`;
+    } else {
+      const correctDisplay = formatAnswer(q);
+      feedbackHTML = `<div class="feedback feedback-wrong">❌ 回答错误！正确答案是：<strong>${correctDisplay}</strong></div>`;
+    }
+  }
+
+  const isLastQ = idx === total - 1;
+
+  $app.innerHTML = `
+    <div class="header" style="padding-bottom:8px;">
+      <div style="font-size:14px;color:var(--text-secondary);">第 ${idx + 1} / ${total} 题</div>
+      <div class="progress-bar-wrap" style="margin-top:8px;">
+        <div class="progress-bar-fill" style="width:${progress}%;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <span class="question-type-badge ${badgeClass}">${typeBadge}</span>
+        <span style="font-size:12px;color:var(--text-secondary);">第 ${q.chapter} 章</span>
+      </div>
+      <div class="question-text">${idx + 1}. ${q.question}</div>
+
+      <div class="options-list">${optionsHTML}</div>
+
+      ${feedbackHTML}
+
+      <div class="btn-row" style="justify-content:space-between;margin-top:16px;">
+        <button class="btn btn-ghost" onclick="prevQuestion()" ${idx === 0 ? 'disabled' : ''}>
+          ← 上一题
+        </button>
+        ${answered
+          ? `<button class="btn btn-primary" onclick="${isLastQ ? 'finishQuiz()' : 'nextQuestion()'}">
+              ${isLastQ ? '📊 查看结果' : '下一题 →'}
+            </button>`
+          : `<button class="btn btn-gold btn-large" onclick="submitAnswer()"
+              ${(isMulti ? (!userAns || userAns.length === 0) : !userAns) ? 'disabled' : ''}>
+              ✅ 确定${isMulti && userAns && userAns.length > 0 ? `（已选 ${userAns.length} 项）` : ''}
+            </button>`
+        }
+      </div>
+      ${!answered && isMulti ? `<div style="text-align:center;margin-top:6px;font-size:13px;color:var(--text-secondary);">
+        💡 点击选项可多选，选好后点击「确定」提交
+      </div>` : ''}
+    </div>
+
+    <div style="text-align:center;margin-top:8px;">
+      <button class="btn btn-ghost" onclick="confirmQuit()" style="font-size:13px;">退出本次训练</button>
+    </div>
+  `;
+}
+
+// 单选
+function selectSingle(letter) {
+  if (!currentSession || currentSession.results[currentSession.currentIdx] !== null) return;
+  currentSession.answers[currentSession.currentIdx] = letter;
+  render();
+}
+
+// 多选切换
+function toggleMulti(letter) {
+  if (!currentSession || currentSession.results[currentSession.currentIdx] !== null) return;
+  let ans = currentSession.answers[currentSession.currentIdx];
+  if (!Array.isArray(ans)) ans = [];
+  if (ans.includes(letter)) {
+    ans = ans.filter(a => a !== letter);
+  } else {
+    ans = [...ans, letter];
+  }
+  currentSession.answers[currentSession.currentIdx] = ans;
+  render();
+}
+
+// 提交答案
+function submitAnswer() {
+  if (!currentSession) return;
+  const s = currentSession;
+  const idx = s.currentIdx;
+  const q = s.questions[idx];
+  const ans = s.answers[idx];
+
+  if (q.type === 'multiple' && (!ans || ans.length === 0)) {
+    showToast('多选题请至少选择一个选项', 'error');
+    return;
+  }
+  if (q.type !== 'multiple' && !ans) {
+    showToast('请先选择一个答案', 'error');
+    return;
+  }
+
+  s.results[idx] = checkAnswer(q, ans);
+  render();
+}
+
+// 下一题
+function nextQuestion() {
+  if (!currentSession) return;
+  currentSession.currentIdx++;
+  render();
+}
+
+// 上一题
+function prevQuestion() {
+  if (!currentSession) return;
+  if (currentSession.currentIdx > 0) {
+    currentSession.currentIdx--;
+    render();
+  }
+}
+
+// 完成训练
+function finishQuiz() {
+  if (!currentSession) return;
+  currentSession.finished = true;
+
+  // 保存到历史记录（错题重练不单独记录）
+  if (!currentSession.isWrongPractice) {
+    allSessions.push({
+      id: currentSession.id,
+      startedAt: currentSession.startedAt,
+      questions: currentSession.questions,
+      answers: currentSession.answers,
+      results: currentSession.results,
+      finishedAt: Date.now(),
+    });
+    saveSessions(allSessions);
+  }
+
+  // 更新错题本（权重逻辑）
+  const wrongQs = currentSession.questions.filter((_, i) => !currentSession.results[i]);
+  const correctQs = currentSession.questions.filter((_, i) => currentSession.results[i]);
+
+  // 答错的：错误次数+1
+  for (const wq of wrongQs) {
+    const exists = wrongBook.find(wb => wb.id === wq.id);
+    if (!exists) {
+      wrongBook.push({
+        ...wq,
+        addedAt: Date.now(),
+        wrongCount: 1,
+      });
+    } else {
+      exists.wrongCount = (exists.wrongCount || 1) + 1;
+    }
+  }
+  // 答对的（错题本中存在的）：错误次数-1，若归零则移除
+  for (const cq of correctQs) {
+    const exists = wrongBook.find(wb => wb.id === cq.id);
+    if (exists) {
+      exists.wrongCount = (exists.wrongCount || 1) - 1;
+      if (exists.wrongCount <= 0) {
+        wrongBook = wrongBook.filter(wb => wb.id !== cq.id);
+      }
+    }
+  }
+  saveWrongBook(wrongBook);
+
+  currentView = 'result';
+  render();
+}
+
+// ============ 结果页 ============
+function renderResult() {
+  const s = currentSession;
+  if (!s) { currentView = 'home'; render(); return; }
+
+  const correctCount = s.results.filter(Boolean).length;
+  const total = s.questions.length;
+  const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+  let scoreClass = 'bad';
+  let emoji = '😢';
+  if (pct >= 90) { scoreClass = 'good'; emoji = '🎉'; }
+  else if (pct >= 60) { scoreClass = 'medium'; emoji = '💪'; }
+
+  let resultItems = '';
+  s.questions.forEach((q, i) => {
+    const ok = s.results[i];
+    const userAns = s.answers[i];
+    const userDisplay = Array.isArray(userAns) ? userAns.sort().join('、') : (userAns || '未作答');
+    resultItems += `
+      <div class="result-item ${ok ? 'correct-item' : 'wrong-item'}">
+        <div class="result-icon">${ok ? '✅' : '❌'}</div>
+        <div class="result-body">
+          <div class="q-text">${i + 1}. [${typeLabel(q.type)}] ${q.question}</div>
+          <div class="q-answer">
+            你的答案：<span style="color:${ok ? 'var(--correct)' : 'var(--wrong)'};font-weight:600;">${userDisplay}</span>
+            ${ok ? '' : ` &nbsp;|&nbsp; 正确答案：<span style="color:var(--correct);font-weight:600;">${formatAnswer(q)}</span>`}
+          </div>
+        </div>
+      </div>
+    `;
+  });
+
+  const wrongCount = total - correctCount;
+  const isRedo = s.isWrongPractice;
+
+  // 错题重练：自定义按钮区域
+  let btnArea = '';
+  if (isRedo) {
+    if (wrongCount > 0) {
+      btnArea = `
+        <div style="text-align:center;margin-bottom:12px;font-size:15px;color:var(--text-secondary);">
+          还有 <strong style="color:var(--wrong);">${wrongCount}</strong> 道题仍然答错
+        </div>
+        <button class="btn btn-danger btn-large" onclick="continueRedoWrong()">🔁 继续刷错题 (${wrongCount}题)</button>
+      `;
+    } else {
+      btnArea = `
+        <div style="text-align:center;margin-bottom:12px;font-size:18px;color:var(--correct);font-weight:700;" class="pop">
+          🎉 已答对所有错题！
+        </div>
+      `;
+    }
+    btnArea += `
+      <button class="btn btn-primary" onclick="goBackFromRedo()">← 返回</button>
+    `;
+  } else {
+    btnArea = `
+      <button class="btn btn-primary btn-large" onclick="goSetup()">🔄 继续抽题</button>
+      ${wrongCount > 0 ? `<button class="btn btn-danger btn-large" onclick="viewSessionWrong()">📖 查看本次错题 (${wrongCount})</button>` : ''}
+      <button class="btn btn-ghost" onclick="currentView='home';currentSession=null;render();">🏠 返回首页</button>
+    `;
+  }
+
+  $app.innerHTML = `
+    <div class="header">
+      <div class="icon">${emoji}</div>
+      <h1>${isRedo ? '错题重练结果' : '训练结果'}</h1>
+      <div class="subtitle">${fmtDate(s.startedAt)}</div>
+    </div>
+
+    <div class="card">
+      <div class="result-summary">
+        <div class="result-score ${scoreClass} pop">${correctCount}<span style="font-size:28px;"> / ${total}</span></div>
+        <div class="result-detail">正确率 <strong>${pct}%</strong> &nbsp;|&nbsp; 正确 ${correctCount} 题 &nbsp;|&nbsp; 错误 ${wrongCount} 题</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;">📋 答题详情</h3>
+      <div class="result-list">${resultItems}</div>
+    </div>
+
+    <div class="btn-row" style="justify-content:center;flex-direction:column;align-items:center;gap:12px;">
+      ${btnArea}
+    </div>
+  `;
+}
+
+// 查看本次训练的错题
+function viewSessionWrong() {
+  if (!currentSession) return;
+  const wrongQs = currentSession.questions.filter((_, i) => !currentSession.results[i]);
+  if (wrongQs.length === 0) {
+    showToast('本次训练没有错题！', 'success');
+    return;
+  }
+  // 将本次错题存为一个临时错题集用于显示
+  window._tempWrongForView = wrongQs.map((q, i) => {
+    const idx = currentSession.questions.indexOf(q);
+    return { ...q, sessionIdx: idx, userAnswer: currentSession.answers[idx] };
+  });
+  previousView = 'result'; currentView = 'tempWrong';
+  render();
+}
+
+// 临时错题视图（单次训练）
+function renderTempWrongView() {
+  const wrongQs = window._tempWrongForView || [];
+  if (wrongQs.length === 0) {
+    currentView = 'home';
+    render();
+    return;
+  }
+
+  let items = '';
+  wrongQs.forEach((q, i) => {
+    const optsDisplay = q.options.map((opt, oi) => {
+      const letter = String.fromCharCode(65 + oi);
+      const isAns = Array.isArray(q.answer) ? q.answer.includes(letter) : q.answer === letter;
+      const userAns = Array.isArray(q.userAnswer) ? q.userAnswer.includes(letter) : q.userAnswer === letter;
+      let style = 'background:#F5F2EB;color:#6B5E53;';
+      if (isAns && userAns) style = 'background:#EDF7EF;color:#1B7A3D;font-weight:600;';
+      else if (isAns) style = 'background:#EDF7EF;color:#1B7A3D;font-weight:600;';
+      else if (userAns) style = 'background:#FDF0F0;color:#C62D2D;';
+      return `<span style="display:inline-block;margin:2px 8px 2px 0;padding:2px 8px;border-radius:4px;font-size:13px;${style}">${letter}. ${opt}</span>`;
+    }).join('');
+    items += `
+      <div class="wrong-list-item">
+        <div class="q-num">错题 #${i + 1} · ${typeLabel(q.type)} · 第${q.chapter}章</div>
+        <div class="q-text">${q.sessionIdx + 1}. ${q.question}</div>
+        <div style="margin:6px 0;font-size:13px;line-height:1.6;">${optsDisplay}</div>
+        <div class="q-meta">
+          <span>你的答案：<span class="your">${Array.isArray(q.userAnswer) ? q.userAnswer.sort().join('、') : (q.userAnswer || '未作答')}</span></span>
+          <span>正确答案：<span class="correct-ans">${formatAnswer(q)}</span></span>
+        </div>
+      </div>
+    `;
+  });
+
+  $app.innerHTML = `
+    <div class="header">
+      <div class="icon">📖</div>
+      <h1>本次训练错题</h1>
+      <div class="subtitle">共 ${wrongQs.length} 道错题</div>
+    </div>
+
+    <div class="card">${items}</div>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-primary btn-large" onclick="startWrongPracticeFromTemp()">🔁 错题重练</button>
+      <button class="btn btn-ghost" onclick="currentView='result';render();">← 返回结果</button>
+    </div>
+  `;
+}
+
+function startWrongPracticeFromTemp() {
+  const wrongQs = window._tempWrongForView || [];
+  if (wrongQs.length === 0) {
+    showToast('没有错题可练习', 'info');
+    return;
+  }
+
+  // 清理原题中的额外字段，用作训练
+  const typeRank2 = { single: 0, multiple: 1, truefalse: 2 };
+  const cleanQs = wrongQs.map(q => {
+    const { sessionIdx, userAnswer, ...clean } = q;
+    return clean;
+  }).sort((a, b) => (typeRank2[a.type] ?? 9) - (typeRank2[b.type] ?? 9));
+
+  currentSession = {
+    id: uid(),
+    startedAt: Date.now(),
+    questions: shuffleByType(cleanQs),
+    answers: new Array(cleanQs.length).fill(null),
+    results: new Array(cleanQs.length).fill(null),
+    currentIdx: 0,
+    finished: false,
+    isWrongPractice: true,
+  };
+  previousView = 'tempWrong'; currentView = 'quiz';
+  render();
+}
+
+// ============ 错题本 ============
+function goWrongBook() {
+  currentView = 'wrongBook';
+  render();
+}
+
+function renderWrongBook() {
+  if (wrongBook.length === 0) {
+    $app.innerHTML = `
+      <div class="header">
+        <div class="icon">📖</div>
+        <h1>错题本</h1>
+      </div>
+      <div class="card empty-state">
+        <div class="icon">🎉</div>
+        <p>暂无错题，继续保持！</p>
+      </div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-primary" onclick="currentView='home';render();">← 返回首页</button>
+      </div>
+    `;
+    return;
+  }
+
+  // 按错误次数降序排列
+  const sortedWrong = [...wrongBook].sort((a, b) => (b.wrongCount || 1) - (a.wrongCount || 1));
+  let items = '';
+  sortedWrong.forEach((q, i) => {
+    const optsDisplay = q.options.map((opt, oi) => {
+      const letter = String.fromCharCode(65 + oi);
+      const isAns = Array.isArray(q.answer) ? q.answer.includes(letter) : q.answer === letter;
+      return `<span style="display:inline-block;margin:2px 8px 2px 0;padding:2px 8px;border-radius:4px;font-size:13px;${isAns ? 'background:#EDF7EF;color:#1B7A3D;font-weight:600;' : 'background:#F5F2EB;color:#6B5E53;'}">${letter}. ${opt}</span>`;
+    }).join('');
+    const lvl = (q.wrongCount || 1) >= 3 ? '🔥高频' : (q.wrongCount || 1) >= 2 ? '⚠️中频' : '📌低频';
+    items += `
+      <div class="wrong-list-item">
+        <div class="q-num">错题 #${i + 1} · ${typeLabel(q.type)} · 第${q.chapter}章 · 累计错误 ${q.wrongCount || 1} 次 · ${lvl}</div>
+        <div class="q-text">${q.question}</div>
+        <div style="margin:6px 0;font-size:13px;line-height:1.6;">${optsDisplay}</div>
+        <div class="q-meta">
+          <span>正确答案：<span class="correct-ans">${formatAnswer(q)}</span></span>
+        </div>
+      </div>
+    `;
+  });
+
+  $app.innerHTML = `
+    <div class="header">
+      <div class="icon">📖</div>
+      <h1>错题本</h1>
+      <div class="subtitle">累计 ${wrongBook.length} 道错题</div>
+    </div>
+
+    <div class="card">${items}</div>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-danger btn-large" onclick="startWrongBookPractice()">🔁 错题训练</button>
+      <button class="btn btn-outline" onclick="exportWrongBook()">📥 导出错题</button>
+      <button class="btn btn-ghost" onclick="confirmClearWrong()">🗑 清空错题本</button>
+      <button class="btn btn-ghost" onclick="currentView='home';render();">🏠 返回首页</button>
+    </div>
+  `;
+}
+
+// 错题本训练
+function startWrongBookPractice() {
+  if (wrongBook.length === 0) {
+    showToast('错题本为空', 'info');
+    return;
+  }
+
+  // 按 单选→多选→判断 顺序，同类型内按错误次数降序
+  const typeRank = { single: 0, multiple: 1, truefalse: 2 };
+  const sortedForPractice = [...wrongBook].sort((a, b) => {
+    const ta = typeRank[a.type] ?? 9;
+    const tb = typeRank[b.type] ?? 9;
+    if (ta !== tb) return ta - tb;
+    return (b.wrongCount || 1) - (a.wrongCount || 1);
+  });
+  currentSession = {
+    id: uid(),
+    startedAt: Date.now(),
+    questions: sortedForPractice,
+    answers: new Array(wrongBook.length).fill(null),
+    results: new Array(wrongBook.length).fill(null),
+    currentIdx: 0,
+    finished: false,
+    isWrongPractice: true,
+  };
+  previousView = 'wrongBook'; currentView = 'quiz';
+  render();
+}
+
+// 清空错题本确认
+function confirmClearWrong() {
+  if (confirm('确定要清空所有错题记录吗？此操作不可恢复。')) {
+    wrongBook = [];
+    saveWrongBook(wrongBook);
+    showToast('错题本已清空', 'success');
+    render();
+  }
+}
+
+// 导出错题
+function exportWrongBook() {
+  const data = JSON.stringify(wrongBook, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `历史错题_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('错题已导出', 'success');
+}
+
+// ============ 历史训练详情 ============
+function deleteSession(index) {
+  if (!confirm('确定要删除这条训练记录吗？此操作不可恢复。')) return;
+  allSessions.splice(index, 1);
+  saveSessions(allSessions);
+  showToast('训练记录已删除', 'success');
+  render();
+}
+
+function redoSessionWrong(sessionIndex) {
+  const sess = allSessions[sessionIndex];
+  if (!sess) return;
+  const wrongQs = sess.questions.filter((_, i) => !sess.results[i]);
+  if (wrongQs.length === 0) {
+    showToast('该次训练没有错题！', 'info');
+    return;
+  }
+  // 清理原题中可能存在的额外字段
+  const typeRank3 = { single: 0, multiple: 1, truefalse: 2 };
+  const cleanQs = wrongQs.map(q => {
+    const { sessionIdx, userAnswer, addedAt, wrongCount, ...clean } = q;
+    return clean;
+  }).sort((a, b) => (typeRank3[a.type] ?? 9) - (typeRank3[b.type] ?? 9));
+  currentSession = {
+    id: uid(),
+    startedAt: Date.now(),
+    questions: shuffleByType(cleanQs),
+    answers: new Array(cleanQs.length).fill(null),
+    results: new Array(cleanQs.length).fill(null),
+    currentIdx: 0,
+    finished: false,
+    isWrongPractice: true,
+  };
+  previousView = 'sessionDetail'; currentView = 'quiz';
+  render();
+}
+
+// 错题重练：继续刷仍然错误的题
+function continueRedoWrong() {
+  if (!currentSession) return;
+  const stillWrong = currentSession.questions.filter((_, i) => !currentSession.results[i]);
+  if (stillWrong.length === 0) {
+    showToast('没有错题了！', 'success');
+    return;
+  }
+  // 清除额外字段
+  const typeRank4 = { single: 0, multiple: 1, truefalse: 2 };
+  const cleanQs = stillWrong.map(q => {
+    const { sessionIdx, userAnswer, addedAt, wrongCount, ...clean } = q;
+    return clean;
+  }).sort((a, b) => (typeRank4[a.type] ?? 9) - (typeRank4[b.type] ?? 9));
+  currentSession = {
+    id: uid(),
+    startedAt: Date.now(),
+    questions: shuffleByType(cleanQs),
+    answers: new Array(cleanQs.length).fill(null),
+    results: new Array(cleanQs.length).fill(null),
+    currentIdx: 0,
+    finished: false,
+    isWrongPractice: true,
+  };
+  previousView = 'result'; currentView = 'quiz';
+  render();
+}
+
+// 错题重练返回（回到原始页面）
+function goBackFromRedo() {
+  currentView = previousView;
+  previousView = 'home';
+  currentSession = null;
+  render();
+}
+
+function viewSessionDetail(sessionIndex) {
+  window._viewSessionDetailIdx = sessionIndex;
+  previousView = 'home';
+  currentView = 'sessionDetail';
+  render();
+}
+
+function renderSessionDetail() {
+  const idx = window._viewSessionDetailIdx;
+  const sess = allSessions[idx];
+  if (!sess) { currentView = 'home'; render(); return; }
+
+  const correctCount = sess.questions.filter((_, i) => sess.results[i]).length;
+  const total = sess.questions.length;
+  const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+  let scoreClass = 'bad', emoji = '😢';
+  if (pct >= 90) { scoreClass = 'good'; emoji = '🎉'; }
+  else if (pct >= 60) { scoreClass = 'medium'; emoji = '💪'; }
+
+  let resultItems = '';
+  sess.questions.forEach((q, i) => {
+    const ok = sess.results[i];
+    const userAns = sess.answers[i];
+    const userDisplay = Array.isArray(userAns) ? userAns.sort().join('、') : (userAns || '未作答');
+    const optsDisplay = q.options.map((opt, oi) => {
+      const letter = String.fromCharCode(65 + oi);
+      const isAns = Array.isArray(q.answer) ? q.answer.includes(letter) : q.answer === letter;
+      const isUser = Array.isArray(userAns) ? userAns.includes(letter) : userAns === letter;
+      let style = 'background:#F5F2EB;color:#6B5E53;';
+      if (isAns && isUser) style = 'background:#EDF7EF;color:#1B7A3D;font-weight:600;';
+      else if (isAns) style = 'background:#EDF7EF;color:#1B7A3D;font-weight:600;';
+      else if (isUser) style = 'background:#FDF0F0;color:#C62D2D;';
+      return '<span style="display:inline-block;margin:1px 6px 1px 0;padding:2px 8px;border-radius:4px;font-size:12px;' + style + '">' + letter + '. ' + opt + '</span>';
+    }).join('');
+    resultItems += `
+      <div class="result-item ${ok ? 'correct-item' : 'wrong-item'}">
+        <div class="result-icon">${ok ? '✅' : '❌'}</div>
+        <div class="result-body">
+          <div class="q-text">${i + 1}. [${typeLabel(q.type)}] ${q.question}</div>
+          <div style="margin:4px 0;line-height:1.6;">${optsDisplay}</div>
+          <div class="q-answer">
+            你的答案：<span style="color:${ok ? 'var(--correct)' : 'var(--wrong)'};font-weight:600;">${userDisplay}</span>
+            ${ok ? '' : ' &nbsp;|&nbsp; 正确答案：<span style="color:var(--correct);font-weight:600;">' + formatAnswer(q) + '</span>'}
+          </div>
+        </div>
+      </div>`;
+  });
+
+  const wrongCount = total - correctCount;
+
+  $app.innerHTML = `
+    <div class="header">
+      <div class="icon">${emoji}</div>
+      <h1>第${idx + 1}次训练回顾</h1>
+      <div class="subtitle">${fmtDate(sess.startedAt)}</div>
+    </div>
+    <div class="card">
+      <div class="result-summary">
+        <div class="result-score ${scoreClass} pop">${correctCount}<span style="font-size:28px;"> / ${total}</span></div>
+        <div class="result-detail">正确率 <strong>${pct}%</strong> &nbsp;|&nbsp; 正确 ${correctCount} 题 &nbsp;|&nbsp; 错误 ${wrongCount} 题</div>
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-bottom:14px;">📋 答题详情</h3>
+      <div class="result-list">${resultItems}</div>
+    </div>
+    <div class="btn-row" style="justify-content:center;">
+      ${wrongCount > 0 ? `<button class="btn btn-danger btn-large" onclick="redoSessionWrong(${idx})">🔁 错题重练 (${wrongCount}题)</button>` : ''}
+      <button class="btn btn-primary" onclick="currentView='home';render();">🏠 返回首页</button>
+    </div>
+  `;
+}
+
+// ============ 错题训练界面（复用 quiz） ============
+// 错题训练和普通训练共用 renderQuiz，通过 currentSession 区分
+
+// ============ 退出确认 ============
+function confirmQuit() {
+  if (!currentSession || currentSession.finished) {
+    currentView = previousView;
+    previousView = 'home';
+    currentSession = null;
+    render();
+    return;
+  }
+  const submitted = currentSession.results.filter(r => r !== null).length;
+  const total = currentSession.questions.length;
+  if (submitted === 0 || confirm(`你已经提交了 ${submitted}/${total} 题，确定要退出吗？未提交的题目进度将丢失。`)) {
+    currentSession = null;
+    currentView = previousView;
+    previousView = 'home';
+    render();
+    showToast('已退出训练', 'info');
+  }
+}
+
+// ============ 题库管理 ============
+function goManage() {
+  currentView = 'manage';
+  render();
+}
+
+function renderManage() {
+  // 按章节统计
+  const chapterMap = {};
+  const typeMap = { single: 0, multiple: 0, truefalse: 0 };
+  bank.forEach(q => {
+    chapterMap[q.chapter] = (chapterMap[q.chapter] || 0) + 1;
+    typeMap[q.type] = (typeMap[q.type] || 0) + 1;
+  });
+
+  let chapterTags = '';
+  const sortedChapters = Object.keys(chapterMap).sort((a,b) => Number(a) - Number(b));
+  sortedChapters.forEach(ch => {
+    chapterTags += `<span class="chapter-tag">第${ch}章 · ${chapterMap[ch]}题</span>`;
+  });
+
+  $app.innerHTML = `
+    <div class="header">
+      <div class="icon">⚙️</div>
+      <h1>题库管理</h1>
+      <div class="subtitle">导入 / 导出 / 查看题库</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">📊 题库概览</h3>
+      <div style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px;">
+        <div><strong>总题数：</strong>${bank.length}</div>
+        <div><strong>单选题：</strong>${typeMap.single}</div>
+        <div><strong>多选题：</strong>${typeMap.multiple}</div>
+        <div><strong>判断题：</strong>${typeMap.truefalse}</div>
+        <div><strong>章节数：</strong>${sortedChapters.length}</div>
+      </div>
+      <div class="chapter-stats">${chapterTags}</div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">🔄 数据同步</h3>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+        跨设备同步训练记录和错题。先在旧设备导出，再在新设备导入。
+      </p>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn btn-outline" onclick="exportAllData()">📤 导出全部数据</button>
+        <button class="btn btn-outline" onclick="document.getElementById('syncFileInput').click()">📥 导入全部数据</button>
+        <input type="file" id="syncFileInput" accept=".json" onchange="handleSyncImport(event)" style="display:none;">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:12px;">📥 导入题库</h3>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+        支持 JSON 格式导入。文件格式为题库数组，每道题目包含：<br>
+        <code>id, type (single/multiple/truefalse), chapter, question, options[], answer</code>
+      </p>
+      <div class="import-zone" onclick="document.getElementById('fileInput').click()">
+        <div class="icon">📁</div>
+        <div class="text">点击选择 JSON 文件导入</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">或拖拽文件到此处</div>
+        <input type="file" id="fileInput" accept=".json" onchange="handleImport(event)">
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-outline" onclick="exportBank()">📤 导出当前题库</button>
+        <button class="btn btn-ghost" onclick="confirmResetBank()">🔄 恢复默认题库</button>
+      </div>
+    </div>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-primary" onclick="currentView='home';render();">🏠 返回首页</button>
+    </div>
+  `;
+
+  // 拖拽支持
+  const zone = document.querySelector('.import-zone');
+  if (zone) {
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = 'var(--primary)'; });
+    zone.addEventListener('dragleave', () => { zone.style.borderColor = 'var(--border)'; });
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.style.borderColor = 'var(--border)';
+      const file = e.dataTransfer.files[0];
+      if (file) processImportFile(file);
+    });
+  }
+}
+
+// 导入处理
+function handleImport(event) {
+  const file = event.target.files[0];
+  if (file) processImportFile(file);
+  event.target.value = '';
+}
+
+function processImportFile(file) {
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!Array.isArray(data)) throw new Error('数据格式错误：需要数组格式');
+      if (data.length === 0) throw new Error('题库为空');
+
+      // 验证格式
+      const first = data[0];
+      if (!first.type || !first.question || !first.answer) {
+        throw new Error('题目格式错误：需要 type, question, answer 字段');
+      }
+
+      // 确认导入
+      const mode = confirm(`检测到 ${data.length} 道题目。\n\n点击"确定"：覆盖当前题库\n点击"取消"：合并到现有题库`);
+      if (mode) {
+        bank = data;
+      } else {
+        // 合并：按 id 去重
+        const existingIds = new Set(bank.map(q => q.id));
+        const newQs = data.filter(q => !existingIds.has(q.id));
+        bank = [...bank, ...newQs];
+      }
+
+      saveBank(bank);
+      showToast(`成功导入 ${data.length} 道题目`, 'success');
+      render();
+    } catch (err) {
+      showToast('导入失败：' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+// 导出全部数据（训练记录 + 错题本 + 题库）
+function exportAllData() {
+  const data = {
+    version: 1,
+    exportedAt: Date.now(),
+    bank: bank,
+    wrongBook: wrongBook,
+    allSessions: allSessions,
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `历史题库_全部数据_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('全部数据已导出（含训练记录、错题本、题库）', 'success');
+}
+
+// 导入全部数据
+function handleSyncImport(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.bank && !data.wrongBook && !data.allSessions) {
+        throw new Error('文件格式不正确：缺少 bank / wrongBook / allSessions');
+      }
+
+      let imported = 0;
+      const mode = confirm(
+        '检测到数据备份。\n\n点击"确定"：合并数据（保留现有记录 + 新增记录）\n点击"取消"：覆盖数据（替换为备份中的数据）'
+      );
+
+      if (mode) {
+        // 合并模式
+        const existingSessionIds = new Set(allSessions.map(s => s.id));
+        const existingWrongIds = new Set(wrongBook.map(w => w.id));
+
+        if (data.allSessions) {
+          for (const sess of data.allSessions) {
+            if (!existingSessionIds.has(sess.id)) {
+              allSessions.push(sess);
+              imported++;
+            }
+          }
+        }
+        if (data.wrongBook) {
+          for (const wb of data.wrongBook) {
+            const exists = wrongBook.find(w => w.id === wb.id);
+            if (!exists) {
+              wrongBook.push(wb);
+              imported++;
+            } else {
+              exists.wrongCount = Math.max(exists.wrongCount || 1, wb.wrongCount || 1);
+            }
+          }
+        }
+        if (data.bank) {
+          const existingBankIds = new Set(bank.map(q => q.id));
+          for (const q of data.bank) {
+            if (!existingBankIds.has(q.id)) {
+              bank.push(q);
+            }
+          }
+        }
+      } else {
+        // 覆盖模式
+        if (data.bank) bank = data.bank;
+        if (data.wrongBook) wrongBook = data.wrongBook;
+        if (data.allSessions) allSessions = data.allSessions;
+        imported = (data.allSessions || []).length + (data.wrongBook || []).length;
+      }
+
+      saveBank(bank);
+      saveWrongBook(wrongBook);
+      saveSessions(allSessions);
+      showToast(`数据导入成功！${imported > 0 ? '新增 ' + imported + ' 条记录' : '数据已更新'}`, 'success');
+      render();
+    } catch (err) {
+      showToast('导入失败：' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// 导出题库
+function exportBank() {
+  const data = JSON.stringify(bank, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `历史题库_${bank.length}题_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('题库已导出', 'success');
+}
+
+// 恢复默认题库
+function confirmResetBank() {
+  if (confirm('确定要恢复为默认示例题库吗？当前题库将被覆盖。建议先导出备份。')) {
+    bank = getDefaultQuestions();
+    saveBank(bank);
+    showToast('已恢复默认题库', 'success');
+    render();
+  }
+}
+
+// ============ 路由补充：临时错题视图已在 render() 中注册 ============
+
+// ============ 键盘快捷键 ============
+document.addEventListener('keydown', function(e) {
+  if (currentView !== 'quiz') return;
+  if (!currentSession) return;
+  const s = currentSession;
+  const idx = s.currentIdx;
+  if (s.results[idx] !== null) {
+    // 已提交：Enter 或 → 下一题
+    if (e.key === 'Enter' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (idx === s.questions.length - 1) finishQuiz();
+      else nextQuestion();
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      prevQuestion();
+    }
+    return;
+  }
+
+  const q = s.questions[idx];
+  const key = e.key.toUpperCase();
+  const numOptions = q.options.length;
+
+  if (q.type === 'multiple') {
+    // 多选：按字母切换选项
+    for (let i = 0; i < numOptions; i++) {
+      if (key === String.fromCharCode(65 + i)) {
+        e.preventDefault();
+        toggleMulti(key);
+        return;
+      }
+    }
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitAnswer();
+    }
+  } else {
+    // 单选/判断：按字母选择（不自动提交，需按 Enter 或点击确定）
+    for (let i = 0; i < numOptions; i++) {
+      if (key === String.fromCharCode(65 + i)) {
+        e.preventDefault();
+        selectSingle(key);
+        return;
+      }
+    }
+    // Enter 提交答案
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      submitAnswer();
+    }
+  }
+});
+
+// ============ 浏览器前进/后退 ============
+window.addEventListener('popstate', function() {
+  const hash = window.location.hash.replace('#', '');
+  if (hash && hash !== currentView) {
+    _popstateNavigating = true;
+    currentView = hash;
+    if (hash === 'sessionDetail' && window._viewSessionDetailIdx == null) {
+      currentView = 'home';  // 没有指定索引时回首页
+    }
+    render();
+    _popstateNavigating = false;
+  }
+});
+
+// ============ 初始渲染 ============
+// 检查 URL hash，恢复上次浏览的页面
+const initHash = window.location.hash.replace('#', '');
+if (initHash && initHash !== 'home') {
+  currentView = initHash;
+  if (initHash === 'sessionDetail' && window._viewSessionDetailIdx == null) {
+    currentView = 'home';
+  }
+  // 用 replaceState 初始化，避免多余的 history 条目
+  history.replaceState(null, '', '#' + currentView);
+}
+render();
+
+console.log('📜 历史题库训练系统已就绪');
+console.log('  题库总量:', bank.length, '题');
+console.log('  累计错题:', wrongBook.length, '题');
+console.log('  训练记录:', allSessions.length, '次');
+console.log('  快捷键: A/B/C/D 选择选项, Enter 提交答案, ←→ 切换题目');
+</script>
+
+</body>
+</html>
